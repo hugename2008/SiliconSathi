@@ -210,9 +210,7 @@ authForm.addEventListener("submit", async event => {
 
                 });
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             if (data.session) {
 
@@ -240,9 +238,7 @@ authForm.addEventListener("submit", async event => {
 
                 });
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             session = data.session;
 
@@ -321,14 +317,110 @@ $("logout-button").addEventListener("click", () => logout());
 
 
 // --------------------------------------------------
-// MARKDOWN RENDERING
+// MARKDOWN AND LATEX RENDERING
 // --------------------------------------------------
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 
 function renderMarkdown(text) {
 
-    return DOMPurify.sanitize(
-        marked.parse(text)
+    let source = String(text || "");
+
+    // Protect LaTeX expressions before Markdown parsing.
+    // This prevents Markdown from removing backslashes
+    // and changing mathematical subscripts.
+
+    const mathBlocks = [];
+
+    function protectMath(expression) {
+
+        const placeholder =
+            `SILICONSATHIMATHPLACEHOLDER${mathBlocks.length}END`;
+
+        mathBlocks.push(expression);
+
+        return placeholder;
+    }
+
+    // Protect display equations: \[ ... \]
+    source = source.replace(
+        /\\\[([\s\S]*?)\\\]/g,
+        (match, equation) => protectMath(
+            `\\[${equation}\\]`
+        )
     );
+
+    // Protect display equations: $$ ... $$
+    source = source.replace(
+        /\$\$([\s\S]*?)\$\$/g,
+        (match, equation) => protectMath(
+            `\\[${equation}\\]`
+        )
+    );
+
+    // Protect inline equations: \( ... \)
+    source = source.replace(
+        /\\\(([\s\S]*?)\\\)/g,
+        (match, equation) => protectMath(
+            `\\(${equation}\\)`
+        )
+    );
+
+    // Protect inline equations: $ ... $
+    source = source.replace(
+        /(^|[^$])\$([^$\n]+)\$(?!\$)/g,
+        (match, before, equation) =>
+            before + protectMath(`\\(${equation}\\)`)
+    );
+
+    // Convert Markdown to HTML.
+    let html = marked.parse(source);
+
+    // Restore protected equations as escaped text.
+    // MathJax will process them after insertion.
+
+    mathBlocks.forEach((equation, index) => {
+
+        const placeholder =
+            `SILICONSATHIMATHPLACEHOLDER${index}END`;
+
+        html = html.replace(
+            placeholder,
+            escapeHTML(equation)
+        );
+
+    });
+
+    return DOMPurify.sanitize(html);
+}
+
+
+async function typesetMath(element) {
+
+    if (
+        window.MathJax &&
+        window.MathJax.typesetPromise
+    ) {
+
+        try {
+
+            await window.MathJax.typesetPromise([element]);
+
+        } catch (error) {
+
+            console.error("MathJax rendering error:", error);
+
+        }
+    }
 }
 
 
@@ -378,7 +470,6 @@ function addMessage(text, sender, voiceStyle = "english") {
 
     message.appendChild(content);
 
-
     // Listen button for assistant messages
 
     if (sender === "assistant") {
@@ -410,10 +501,8 @@ function addMessage(text, sender, voiceStyle = "english") {
 
     messages.appendChild(message);
 
-    if (sender === "assistant" && window.MathJax) {
-
-        MathJax.typesetPromise([message]).catch(console.error);
-
+    if (sender === "assistant") {
+        typesetMath(message);
     }
 
     scrollToBottom();
@@ -635,7 +724,6 @@ function startFreshChat() {
 
                 </button>
 
-
                 <button class="prompt-card"
                     data-prompt="Compare NMOS and PMOS transistors in a table.">
 
@@ -650,7 +738,6 @@ function startFreshChat() {
 
                 </button>
 
-
                 <button class="prompt-card"
                     data-prompt="Teach me CMOS logic with simple circuit examples.">
 
@@ -664,7 +751,6 @@ function startFreshChat() {
                     <span class="prompt-arrow">↗</span>
 
                 </button>
-
 
                 <button class="prompt-card"
                     data-prompt="Ask me beginner-level VLSI interview questions one by one.">
@@ -760,9 +846,6 @@ async function loadHistory() {
             "history-item" +
             (item.id === currentConversationId ? " active" : "");
 
-
-        // Open conversation button
-
         const open = document.createElement("button");
 
         open.className = "history-open";
@@ -774,9 +857,6 @@ async function loadHistory() {
         open.addEventListener("click", () => {
             openConversation(item.id);
         });
-
-
-        // Delete conversation button
 
         const del = document.createElement("button");
 
@@ -908,9 +988,7 @@ async function startRecording() {
         let options = {};
 
         if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
-
             options.mimeType = "audio/webm;codecs=opus";
-
         }
 
         mediaRecorder = new MediaRecorder(stream, options);
@@ -922,7 +1000,6 @@ async function startRecording() {
             }
 
         };
-
 
         mediaRecorder.onstop = async () => {
 
@@ -940,7 +1017,6 @@ async function startRecording() {
             }
 
         };
-
 
         mediaRecorder.start();
 
