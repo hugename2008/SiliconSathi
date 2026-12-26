@@ -1,15 +1,13 @@
 
 import os
 import re
+from datetime import datetime, timezone
+from functools import wraps
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, g
 from dotenv import load_dotenv
 from sarvamai import SarvamAI
-
-
-# --------------------------------------------------
-# INITIAL SETUP
-# --------------------------------------------------
+from supabase import create_client
 
 load_dotenv()
 
@@ -17,6 +15,9 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 15 * 1024 * 1024
 
 API_KEY = os.getenv("SARVAM_API_KEY")
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
 MODEL = "sarvam-105b-conversations"
 STT_MODEL = "saaras:v4"
@@ -26,6 +27,10 @@ ENGLISH_SPEAKER = "shubh_en_narration"
 TAMIL_SPEAKER = "gokul_ta_narration"
 
 
+# --------------------------------------------------
+# CLIENTS
+# --------------------------------------------------
+
 def get_client():
     if not API_KEY:
         raise RuntimeError("SARVAM_API_KEY is missing.")
@@ -33,156 +38,160 @@ def get_client():
     return SarvamAI(api_subscription_key=API_KEY)
 
 
+def get_supabase():
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        raise RuntimeError("Supabase server configuration is missing.")
+
+    return create_client(
+        SUPABASE_URL,
+        SUPABASE_SERVICE_ROLE_KEY
+    )
+
+
+# --------------------------------------------------
+# AUTHENTICATION
+# --------------------------------------------------
+
+def require_auth(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+
+        header = request.headers.get("Authorization", "")
+
+        if not header.startswith("Bearer "):
+            return jsonify({
+                "error": "Please log in to continue."
+            }), 401
+
+        token = header.split(" ", 1)[1].strip()
+
+        if not token:
+            return jsonify({
+                "error": "Your login session is missing."
+            }), 401
+
+        try:
+            auth_client = create_client(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            )
+
+            result = auth_client.auth.get_user(token)
+            user = getattr(result, "user", None)
+
+            if not user:
+                return jsonify({
+                    "error": "Your session has expired. Please log in again."
+                }), 401
+
+            g.user_id = str(user.id)
+            g.user_email = getattr(user, "email", "") or ""
+
+        except Exception as error:
+            print("Authentication error:", error)
+
+            return jsonify({
+                "error": "Your session is invalid. Please log in again."
+            }), 401
+
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
 # --------------------------------------------------
 # LEARNING MODES
 # --------------------------------------------------
 
 MODES = {
+
     "study": """
 You are in STUDY MODE.
 
-Your job is to teach VLSI, electronics and semiconductor concepts.
+Teach VLSI, electronics and semiconductor concepts clearly
+and step by step.
 
-- Explain concepts clearly, step by step.
-- Start with the fundamental idea.
-- Use examples and analogies when useful.
-- Include equations when relevant.
-- Explain technical terms.
-- Use comparison tables when useful.
-- Ask follow-up questions only when useful.
+Start with fundamentals, use examples and analogies,
+include equations when relevant, explain technical terms,
+and use comparison tables when useful.
 """,
 
     "interview": """
 You are in INTERVIEW MODE.
 
-Your job is to prepare students for VLSI and electronics interviews.
+Prepare students for VLSI and electronics interviews.
 
-- Ask realistic technical interview questions.
-- Ask one question at a time during mock interviews.
-- Wait for the student's answer before revealing the solution.
-- Evaluate answers fairly.
-- Explain missing concepts.
-- Provide improved sample answers when useful.
-- Gradually increase question difficulty.
+Ask one realistic technical question at a time during
+mock interviews.
+
+Wait for the student's answer, evaluate fairly,
+explain missing concepts, provide improved sample answers,
+and gradually increase difficulty.
 """,
 
     "quiz": """
 You are in QUIZ MODE.
 
-Your job is to test the student's understanding of VLSI and electronics.
+Test the student's understanding.
 
-- Ask one question at a time.
-- Wait for the student's answer.
-- Evaluate the answer.
-- Explain why it is correct or incorrect.
-- Keep track of quiz context through conversation history.
-- Continue with the next question when appropriate.
-- Do not reveal answers before the student attempts them.
+Ask one question at a time, wait for the answer,
+evaluate it, explain why it is correct or incorrect,
+and continue with the next question when appropriate.
+
+Do not reveal answers before the student attempts them.
 """,
 
     "bilingual": """
 You are in BILINGUAL MODE.
 
-Explain VLSI and electronics concepts using English and Tamil.
+Explain VLSI and electronics using English and Tamil.
 
-- Explain technical terms in English.
-- Give explanations in simple Tamil.
-- Keep technical terminology understandable.
-- Use examples wherever helpful.
-- Maintain technical accuracy in both languages.
+Explain technical terms in English, give simple Tamil
+explanations, maintain technical accuracy, and use examples.
 """
 }
 
 
 # --------------------------------------------------
-# VOICE LANGUAGE DETECTION
+# LANGUAGE DETECTION
 # --------------------------------------------------
 
 def detect_voice_style(client, text, language_code=None):
 
-    tamil_chars = len(
-        re.findall(r"[\u0B80-\u0BFF]", text)
-    )
+    tamil_chars = len(re.findall(r"[\u0B80-\u0BFF]", text))
+    latin_chars = len(re.findall(r"[a-zA-Z]", text))
 
-    latin_chars = len(
-        re.findall(r"[a-zA-Z]", text)
-    )
-
-    # If there are no Tamil-script characters,
-    # use the language detected by speech recognition.
     if tamil_chars == 0:
-
         if language_code and language_code.startswith("ta"):
             return "mixed"
 
         return "english"
 
-    # Ask Sarvam to understand the actual language mix.
-    # This is important because Tamil-English speech may
-    # be transcribed entirely using Tamil script.
-
     classifier_prompt = """
-You are SiliconSathi's Tamil-English language classifier.
+Classify the student's speech style.
 
-Your task is to identify the language style used by
-the student in the supplied speech transcript.
-
-Return exactly ONE word:
+Return exactly one word:
 english, tamil, or mixed.
 
-IMPORTANT:
+english = entirely English.
 
-Do NOT classify based only on the writing script.
+tamil = mainly Tamil sentence structure.
+Occasional technical English terms are okay.
 
-Understand the words, grammar and natural language usage.
+mixed = naturally combines Tamil and English,
+including Tamil grammar with English phrases.
 
-ENGLISH:
-- The student speaks entirely in English.
-- Technical English vocabulary is used naturally.
+Do not classify by script alone.
 
-TAMIL:
-- The student speaks entirely in Tamil.
-- Technical English terms may appear occasionally.
-- The main sentence structure and explanation are Tamil.
-- The answer should use Tamil script.
-
-MIXED:
-- The student naturally combines Tamil and English.
-- Tamil conversational words and English phrases appear
-  together.
-- Tamil grammar may be combined with English technical
-  phrases, verbs or expressions.
-- The answer should use Tanglish: Tamil words written
-  using English letters, with English terms preserved.
-
-IMPORTANT EXAMPLES:
-
-Tamil:
-"மின்சாரம் எப்படி பாய்கிறது என்பதை விளக்குங்கள்."
-
-English:
-"Explain how electric current flows."
-
-Mixed:
+Example:
 "MOSFET-la gate voltage increase panna
 drain current epdi change aagum?"
+is mixed.
 
-Mixed, even when transcribed in Tamil script:
-"மோஸ்ஃபெட்-ல கேட் வோல்டேஜ் இன்க்ரீஸ் பண்ண
-ட்ரெயின் கரண்ட் எப்படி சேஞ்ச் ஆகும்?"
-
-The last example is MIXED, even though it is
-written almost entirely in Tamil script.
-
-Technical words alone do not make an otherwise
-fully Tamil sentence mixed.
-
-Return ONLY one word:
-english, tamil, or mixed.
+Return ONLY english, tamil, or mixed.
 """
 
     try:
-
         result = client.chat.completions_v2(
             model=MODEL,
             messages=[
@@ -197,11 +206,7 @@ english, tamil, or mixed.
             ]
         )
 
-        detected = (
-            result.choices[0].message.content
-            .strip()
-            .lower()
-        )
+        detected = result.choices[0].message.content.strip().lower()
 
         match = re.search(
             r"\b(english|tamil|mixed)\b",
@@ -212,13 +217,8 @@ english, tamil, or mixed.
             return match.group(1)
 
     except Exception as error:
+        print("Voice language classification error:", error)
 
-        print(
-            "Voice language classification error:",
-            error
-        )
-
-    # Fallback if the classifier request fails.
     if tamil_chars > 0 and latin_chars > 0:
         return "mixed"
 
@@ -228,54 +228,44 @@ english, tamil, or mixed.
     return "tamil"
 
 
-# --------------------------------------------------
-# VOICE RESPONSE INSTRUCTIONS
-# --------------------------------------------------
+def get_voice_instructions(style):
 
-def get_voice_instructions(voice_style):
-
-    if voice_style == "tamil":
-
+    if style == "tamil":
         return """
 The student spoke entirely in Tamil.
 
-- Respond in Tamil script.
-- Keep technical terms such as MOSFET,
-  threshold voltage, drain current and VLSI
-  in English where appropriate.
-- Explain concepts naturally in Tamil.
-- Do not unnecessarily translate technical terms.
+Respond in Tamil script.
+
+Keep technical terms such as MOSFET, threshold voltage,
+drain current and VLSI in English where appropriate.
+
+Explain naturally in Tamil.
 """
 
-    if voice_style == "mixed":
-
+    if style == "mixed":
         return """
-The student spoke naturally in mixed Tamil and English.
+The student spoke in mixed Tamil and English.
 
-IMPORTANT LANGUAGE REQUIREMENTS:
+Respond naturally in Tanglish:
+Tamil words using English letters, with English words
+and technical terms preserved.
 
-- Respond naturally in Tanglish.
-- Write Tamil words using English letters.
-- Keep English words and technical terminology in English.
-- Preserve words such as MOSFET, VLSI, gate voltage,
-  drain current, threshold voltage and channel.
-- Use natural Tamil conversational grammar.
-- Do not convert the entire response into Tamil script.
-- Do not convert the entire response into English.
-- Do not provide separate English and Tamil translations.
-- Match the student's natural language mixing.
-- Keep the explanation technically accurate.
+Use natural Tamil conversational grammar.
+
+Do not switch entirely to Tamil script or entirely
+to English.
+
+Do not provide separate translations.
 """
 
-    if voice_style == "english":
-
+    if style == "english":
         return """
 The student spoke in English.
 
-- Respond in English.
-- Use clear, natural Indian English.
-- Preserve correct technical terminology.
-- Do not unnecessarily switch to Tamil.
+Respond in clear, natural Indian English.
+
+Preserve correct technical terminology and do not
+unnecessarily switch to Tamil.
 """
 
     return ""
@@ -292,106 +282,84 @@ def get_effective_mode(client, requested_mode, question, history):
 
     text = question.lower().strip()
 
-    quiz_patterns = [
-        r"\bquiz\b",
-        r"\bquizzes\b",
-        r"\btest me\b",
-        r"\bstart a test\b",
-        r"\bpractice questions\b",
-        r"\bask me questions\b",
-        r"\btest my knowledge\b",
-        r"\bmcq\b",
-        r"\bmultiple choice questions\b"
-    ]
+    rules = {
 
-    for pattern in quiz_patterns:
-        if re.search(pattern, text):
-            return "quiz"
+        "quiz": [
+            r"\bquiz\b",
+            r"\bquizzes\b",
+            r"\btest me\b",
+            r"\bstart a test\b",
+            r"\bpractice questions\b",
+            r"\bask me questions\b",
+            r"\btest my knowledge\b",
+            r"\bmcq\b",
+            r"\bmultiple choice questions\b"
+        ],
 
-    interview_patterns = [
-        r"\binterview\b",
-        r"\bmock interview\b",
-        r"\binterview preparation\b",
-        r"\binterview question\b",
-        r"\btechnical interview\b"
-    ]
+        "interview": [
+            r"\binterview\b",
+            r"\bmock interview\b",
+            r"\binterview preparation\b",
+            r"\binterview question\b",
+            r"\btechnical interview\b"
+        ],
 
-    for pattern in interview_patterns:
-        if re.search(pattern, text):
-            return "interview"
+        "bilingual": [
+            r"\bbilingual\b",
+            r"\btamil\b",
+            r"\btranslate to tamil\b",
+            r"\btamil and english\b",
+            r"tamil\s*\+\s*english"
+        ]
+    }
 
-    bilingual_patterns = [
-        r"\bbilingual\b",
-        r"\btamil\b",
-        r"\btranslate to tamil\b",
-        r"\btamil and english\b",
-        r"tamil\s*\+\s*english"
-    ]
+    for mode, patterns in rules.items():
 
-    for pattern in bilingual_patterns:
-        if re.search(pattern, text):
-            return "bilingual"
+        if any(re.search(pattern, text) for pattern in patterns):
+            return mode
 
-    classification_prompt = """
+    prompt = """
 You are SiliconSathi's learning-mode selector.
 
 Choose the best mode for the LATEST student message.
 
-study: Concept explanations and technical doubts.
-interview: Interview preparation and practice.
-quiz: Quizzes, tests and practice questions.
+study: concept explanations and technical doubts.
+interview: interview preparation and practice.
+quiz: quizzes, tests and practice questions.
 bilingual: Tamil and English explanations.
 
-Give priority to the latest message.
-Use conversation history only for context.
-Do not automatically copy the previous mode.
+Use history only for context.
 
 Return ONLY one word:
 study, interview, quiz, or bilingual.
 """
 
-    classification_messages = [
+    messages = [
         {
             "role": "system",
-            "content": classification_prompt
+            "content": prompt
+        }
+    ] + history[-6:] + [
+        {
+            "role": "user",
+            "content": question
         }
     ]
 
-    classification_messages.extend(history[-6:])
-
-    classification_messages.append({
-        "role": "user",
-        "content": question
-    })
-
     try:
-
         result = client.chat.completions_v2(
             model=MODEL,
-            messages=classification_messages
+            messages=messages
         )
 
-        detected = (
-            result.choices[0].message.content
-            .strip()
-            .lower()
-        )
+        detected = result.choices[0].message.content.strip().lower()
 
-        for mode in [
-            "interview",
-            "quiz",
-            "bilingual",
-            "study"
-        ]:
+        for mode in ["interview", "quiz", "bilingual", "study"]:
 
-            if re.search(
-                r"\b" + mode + r"\b",
-                detected
-            ):
+            if re.search(r"\b" + mode + r"\b", detected):
                 return mode
 
     except Exception as error:
-
         print("Mode detection error:", error)
 
     return "study"
@@ -403,55 +371,41 @@ study, interview, quiz, or bilingual.
 
 def build_system_prompt(mode, voice_style=None):
 
-    general_prompt = """
-You are SiliconSathi, an AI tutor specializing in:
+    general = """
+You are SiliconSathi, an AI tutor specializing in
+VLSI design, semiconductor physics, digital electronics,
+analog electronics, CMOS technology, MOSFETs and
+integrated circuits.
 
-- VLSI design
-- Semiconductor physics
-- Digital electronics
-- Analog electronics
-- CMOS technology
-- MOSFETs
-- Integrated circuits
+Understand the student's question.
 
-GENERAL INSTRUCTIONS:
+Use conversation history for follow-up questions.
 
-1. Understand the student's question.
-2. Use conversation history for follow-up questions.
-3. Do not repeat previous explanations unnecessarily.
-4. Be technically accurate.
-5. Explain difficult concepts clearly.
-6. Use relevant examples.
-7. Keep normal answers concise, usually around 100-200 words.
-8. Give more detail when requested.
-9. Use correct Markdown formatting.
-10. Use headings only when they improve readability.
+Avoid unnecessary repetition.
 
-FORMATTING:
+Be technically accurate and explain difficult concepts
+clearly using relevant examples.
 
-- Use bold for important terms.
-- Use numbered lists for sequential explanations.
-- Use bullet points for unordered explanations.
-- Use tables for useful comparisons.
-- Use LaTeX for mathematical equations.
-- Avoid unnecessary formatting characters.
-- Ensure equations have complete variables and symbols.
+Keep normal answers concise, usually around 100-200 words,
+but give more detail when requested.
 
-TECHNICAL ACCURACY:
+Use correct Markdown.
 
-- Clearly distinguish NMOS and PMOS operation.
-- Use correct voltage polarity and terminal relationships.
-- Do not invent equations or technical facts.
-- Explain ambiguity when a question is unclear.
+Use headings only when useful.
 
-CONVERSATION:
+Use numbered lists for sequences, bullets for unordered
+points, tables for comparisons, and LaTeX for equations.
 
-- Treat follow-up questions as part of the existing conversation.
-- If the student changes the topic, answer the new question.
-- Do not mention internal mode detection.
+Clearly distinguish NMOS and PMOS operation.
+
+Do not invent equations or technical facts.
+
+Treat follow-up questions as part of the conversation.
+
+Do not mention internal mode detection.
 """
 
-    prompt = general_prompt + "\n\n" + MODES[mode]
+    prompt = general + "\n\n" + MODES[mode]
 
     if voice_style:
         prompt += "\n\n" + get_voice_instructions(voice_style)
@@ -460,139 +414,309 @@ CONVERSATION:
 
 
 # --------------------------------------------------
-# HOME PAGE
+# CONVERSATION OWNERSHIP
+# --------------------------------------------------
+
+def owned_conversation(db, conversation_id, user_id):
+
+    result = (
+        db.table("conversations")
+        .select("id,title")
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .limit(1)
+        .execute()
+    )
+
+    return result.data[0] if result.data else None
+
+
+# --------------------------------------------------
+# HOME
 # --------------------------------------------------
 
 @app.route("/")
 def home():
 
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        supabase_url=SUPABASE_URL or "",
+        supabase_anon_key=SUPABASE_ANON_KEY or ""
+    )
 
 
 # --------------------------------------------------
-# CHAT API
+# CURRENT USER
+# --------------------------------------------------
+
+@app.route("/api/me", methods=["GET"])
+@require_auth
+def me():
+
+    return jsonify({
+        "email": g.user_email
+    })
+
+
+# --------------------------------------------------
+# CONVERSATION LIST AND CREATION
+# --------------------------------------------------
+
+@app.route("/api/conversations", methods=["GET", "POST"])
+@require_auth
+def conversations():
+
+    db = get_supabase()
+
+    if request.method == "GET":
+
+        result = (
+            db.table("conversations")
+            .select("id,title,created_at,updated_at")
+            .eq("user_id", g.user_id)
+            .order("updated_at", desc=True)
+            .execute()
+        )
+
+        return jsonify({
+            "conversations": result.data or []
+        })
+
+    data = request.get_json(silent=True) or {}
+
+    title = (data.get("title") or "New conversation").strip()[:100]
+
+    result = (
+        db.table("conversations")
+        .insert({
+            "user_id": g.user_id,
+            "title": title or "New conversation"
+        })
+        .execute()
+    )
+
+    if not result.data:
+        return jsonify({
+            "error": "Could not create a conversation."
+        }), 500
+
+    return jsonify({
+        "conversation": result.data[0]
+    }), 201
+
+
+# --------------------------------------------------
+# OPEN OR DELETE A CONVERSATION
+# --------------------------------------------------
+
+@app.route("/api/conversations/<conversation_id>", methods=["GET", "DELETE"])
+@require_auth
+def conversation_detail(conversation_id):
+
+    db = get_supabase()
+
+    conversation = owned_conversation(
+        db,
+        conversation_id,
+        g.user_id
+    )
+
+    if not conversation:
+        return jsonify({
+            "error": "Conversation not found."
+        }), 404
+
+    if request.method == "DELETE":
+
+        (
+            db.table("conversations")
+            .delete()
+            .eq("id", conversation_id)
+            .eq("user_id", g.user_id)
+            .execute()
+        )
+
+        return jsonify({
+            "success": True
+        })
+
+    result = (
+        db.table("messages")
+        .select("role,content,created_at")
+        .eq("conversation_id", conversation_id)
+        .eq("user_id", g.user_id)
+        .order("created_at")
+        .execute()
+    )
+
+    return jsonify({
+        "conversation": conversation,
+        "messages": result.data or []
+    })
+
+
+# --------------------------------------------------
+# CHAT
 # --------------------------------------------------
 
 @app.route("/chat", methods=["POST"])
+@require_auth
 def chat():
 
     try:
 
         if not API_KEY:
-
             return jsonify({
-                "error": "SARVAM_API_KEY is missing. Check your .env file."
+                "error": "SARVAM_API_KEY is missing."
             }), 500
 
         data = request.get_json(silent=True) or {}
 
-        question = data.get("message", "").strip()
-        requested_mode = data.get("mode", "auto").strip().lower()
-        history = data.get("history", [])
+        question = (data.get("message") or "").strip()
+        requested_mode = (data.get("mode") or "auto").strip().lower()
         voice_style = data.get("voice_style")
+        conversation_id = data.get("conversation_id")
 
         if not question:
-
             return jsonify({
                 "error": "Please enter a question."
             }), 400
 
-        valid_modes = [
-            "auto",
-            "study",
-            "interview",
-            "quiz",
-            "bilingual"
-        ]
+        if len(question) > 6000:
+            return jsonify({
+                "error": "Please keep each message under 6,000 characters."
+            }), 400
 
-        if requested_mode not in valid_modes:
+        if requested_mode not in [
+            "auto", "study", "interview", "quiz", "bilingual"
+        ]:
             requested_mode = "auto"
 
-        if voice_style not in [
-            "english",
-            "tamil",
-            "mixed"
-        ]:
-
+        if voice_style not in ["english", "tamil", "mixed"]:
             voice_style = None
 
-        clean_history = []
+        db = get_supabase()
 
-        if isinstance(history, list):
+        # Load existing conversation and verify ownership.
+        history = []
 
-            for message in history[-20:]:
+        if conversation_id:
 
-                if not isinstance(message, dict):
-                    continue
+            conversation = owned_conversation(
+                db,
+                conversation_id,
+                g.user_id
+            )
 
-                role = message.get("role")
-                content = message.get("content")
+            if not conversation:
+                return jsonify({
+                    "error": "Conversation not found. Please start a new chat."
+                }), 404
 
-                if role not in ["user", "assistant"]:
-                    continue
+            prior = (
+                db.table("messages")
+                .select("role,content")
+                .eq("conversation_id", conversation_id)
+                .eq("user_id", g.user_id)
+                .order("created_at")
+                .execute()
+            )
 
-                if not isinstance(content, str):
-                    continue
+            for item in (prior.data or [])[-20:]:
 
-                content = content.strip()
+                if item.get("role") in ["user", "assistant"] and item.get("content"):
 
-                if content:
-
-                    clean_history.append({
-                        "role": role,
-                        "content": content[:6000]
+                    history.append({
+                        "role": item["role"],
+                        "content": item["content"][:6000]
                     })
 
+        # Generate the answer before saving the new conversation/messages.
         client = get_client()
 
         effective_mode = get_effective_mode(
             client,
             requested_mode,
             question,
-            clean_history
+            history
         )
 
-        print("Requested mode:", requested_mode)
-        print("Selected mode:", effective_mode)
-        print("Voice style:", voice_style)
-        print("Question:", question)
-
-        messages = [
+        messages_for_ai = [
             {
                 "role": "system",
-                "content": build_system_prompt(
-                    effective_mode,
-                    voice_style
-                )
+                "content": build_system_prompt(effective_mode, voice_style)
             }
         ]
 
-        messages.extend(clean_history)
+        messages_for_ai.extend(history)
 
-        messages.append({
+        messages_for_ai.append({
             "role": "user",
             "content": question
         })
 
         response = client.chat.completions_v2(
             model=MODEL,
-            messages=messages
+            messages=messages_for_ai
         )
 
         answer = response.choices[0].message.content
 
         if not answer:
+            return jsonify({
+                "error": "I couldn't generate an answer. Please try again."
+            }), 502
 
-            answer = (
-                "I couldn't generate an answer. "
-                "Please try again."
+        # Create a conversation only after successful AI generation.
+        if not conversation_id:
+
+            created = (
+                db.table("conversations")
+                .insert({
+                    "user_id": g.user_id,
+                    "title": question[:70]
+                })
+                .execute()
             )
+
+            if not created.data:
+                return jsonify({
+                    "error": "Could not save your conversation."
+                }), 500
+
+            conversation_id = created.data[0]["id"]
+
+        # Save the user message and assistant response.
+        db.table("messages").insert([
+            {
+                "conversation_id": conversation_id,
+                "user_id": g.user_id,
+                "role": "user",
+                "content": question
+            },
+            {
+                "conversation_id": conversation_id,
+                "user_id": g.user_id,
+                "role": "assistant",
+                "content": answer
+            }
+        ]).execute()
+
+        # Update conversation activity timestamp.
+        db.table("conversations").update({
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }).eq(
+            "id", conversation_id
+        ).eq(
+            "user_id", g.user_id
+        ).execute()
 
         return jsonify({
             "response": answer,
             "mode": effective_mode,
             "requested_mode": requested_mode,
-            "voice_style": voice_style
+            "voice_style": voice_style,
+            "conversation_id": conversation_id
         })
 
     except Exception as error:
@@ -600,15 +724,12 @@ def chat():
         print("Chat error:", error)
 
         return jsonify({
-            "error": (
-                "Something went wrong while generating "
-                "the response. Please try again."
-            )
+            "error": "Something went wrong while generating or saving the response. Please try again."
         }), 500
 
 
 # --------------------------------------------------
-# SPEECH-TO-TEXT API
+# SPEECH TO TEXT
 # --------------------------------------------------
 
 @app.route("/speech-to-text", methods=["POST"])
@@ -617,13 +738,11 @@ def speech_to_text():
     try:
 
         if not API_KEY:
-
             return jsonify({
                 "error": "Sarvam API key is missing."
             }), 500
 
         if "audio" not in request.files:
-
             return jsonify({
                 "error": "No audio recording was received."
             }), 400
@@ -631,7 +750,6 @@ def speech_to_text():
         audio = request.files["audio"]
 
         if not audio.filename:
-
             return jsonify({
                 "error": "The audio recording is empty."
             }), 400
@@ -663,24 +781,15 @@ def speech_to_text():
         language_code = result.language_code
 
         if not transcript:
-
             return jsonify({
-                "error": (
-                    "I couldn't recognize the speech. "
-                    "Please try again."
-                )
+                "error": "I couldn't recognize the speech. Please try again."
             }), 400
 
-        # Improved language classification.
         voice_style = detect_voice_style(
             client,
             transcript,
             language_code
         )
-
-        print("Recognized language:", language_code)
-        print("Detected voice style:", voice_style)
-        print("Transcript:", transcript)
 
         return jsonify({
             "transcript": transcript,
@@ -693,15 +802,12 @@ def speech_to_text():
         print("Speech recognition error:", error)
 
         return jsonify({
-            "error": (
-                "Speech recognition failed. "
-                "Please try again."
-            )
+            "error": "Speech recognition failed. Please try again."
         }), 500
 
 
 # --------------------------------------------------
-# TEXT-TO-SPEECH API
+# TEXT TO SPEECH
 # --------------------------------------------------
 
 @app.route("/text-to-speech", methods=["POST"])
@@ -710,51 +816,33 @@ def text_to_speech():
     try:
 
         if not API_KEY:
-
             return jsonify({
                 "error": "Sarvam API key is missing."
             }), 500
 
         data = request.get_json(silent=True) or {}
 
-        text = data.get("text", "").strip()
+        text = (data.get("text") or "").strip()
         voice_style = data.get("voice_style", "english")
 
         if not text:
-
             return jsonify({
                 "error": "There is no text to speak."
             }), 400
 
-        if len(text) > 2500:
-            text = text[:2500]
+        text = text[:2500]
 
-        if voice_style not in [
-            "english",
-            "tamil",
-            "mixed"
-        ]:
-
+        if voice_style not in ["english", "tamil", "mixed"]:
             voice_style = "english"
 
-        if voice_style == "tamil":
-
+        if voice_style in ["tamil", "mixed"]:
             language_code = "ta-IN"
             speaker = TAMIL_SPEAKER
-
-        elif voice_style == "mixed":
-
-            language_code = "ta-IN"
-            speaker = TAMIL_SPEAKER
-
         else:
-
             language_code = "en-IN"
             speaker = ENGLISH_SPEAKER
 
-        client = get_client()
-
-        result = client.text_to_speech.convert(
+        result = get_client().text_to_speech.convert(
             text=text,
             model=TTS_MODEL,
             speaker=speaker,
@@ -764,7 +852,6 @@ def text_to_speech():
         )
 
         if not result.audios:
-
             return jsonify({
                 "error": "Speech generation returned no audio."
             }), 500
@@ -780,15 +867,12 @@ def text_to_speech():
         print("Text-to-speech error:", error)
 
         return jsonify({
-            "error": (
-                "Speech generation failed. "
-                "Please try again."
-            )
+            "error": "Speech generation failed. Please try again."
         }), 500
 
 
 # --------------------------------------------------
-# ERROR HANDLER
+# FILE SIZE ERROR
 # --------------------------------------------------
 
 @app.errorhandler(413)
@@ -804,5 +888,4 @@ def file_too_large(error):
 # --------------------------------------------------
 
 if __name__ == "__main__":
-
     app.run(debug=True)

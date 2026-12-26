@@ -1,234 +1,685 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SiliconSathi | AI Learning Workspace</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>SiliconSathi | VLSI Learning Assistant</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- HTML sanitization -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+    <!-- MathJax -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+
+    <script defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+    </script>
+
 </head>
 
 <body>
-<div class="app-shell">
 
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-logo">S</div>
-            <span>Silicon<span class="accent">Sathi</span></span>
-        </div>
+    <!-- =========================================
+         AUTHENTICATION SCREEN
+    ========================================== -->
 
-        <button class="new-chat-button" id="new-chat">
-            <span>＋</span> New conversation
-        </button>
+    <section id="auth-screen" class="auth-screen">
 
-        <div class="sidebar-section">
-            <p class="section-label">WORKSPACE</p>
-            <button class="nav-item active" id="nav-tutor">⌂ <span>AI Tutor</span></button>
-            <button class="nav-item" id="nav-modes">▤ <span>Learning modes</span></button>
-            <button class="nav-item" id="nav-voice">◖ <span>Voice assistant</span></button>
-        </div>
+        <div class="auth-background-glow"></div>
 
-        <div class="sidebar-section topics-section">
-            <p class="section-label">EXPLORE TOPICS</p>
-            <button class="topic-item" data-prompt="Explain MOSFET fundamentals with a simple example.">
-                <span class="topic-dot cyan"></span> MOSFET fundamentals
-            </button>
-            <button class="topic-item" data-prompt="Explain CMOS technology and how CMOS circuits work.">
-                <span class="topic-dot purple"></span> CMOS technology
-            </button>
-            <button class="topic-item" data-prompt="Explain semiconductor physics in a beginner-friendly way.">
-                <span class="topic-dot green"></span> Semiconductor physics
-            </button>
-            <button class="topic-item" data-prompt="Teach me Verilog and digital design with examples.">
-                <span class="topic-dot yellow"></span> Verilog &amp; digital design
-            </button>
-        </div>
+        <div class="auth-card">
 
-        <div class="sidebar-bottom">
-            <div class="profile-avatar">SS</div>
-            <div>
-                <strong>Learning workspace</strong>
-                <small>Powered by Sarvam AI</small>
-            </div>
-        </div>
-    </aside>
+            <div class="brand auth-brand">
 
-    <main class="main-area">
-        <header class="topbar">
-            <div>
-                <p class="breadcrumb">Workspace <span>/</span> AI Tutor</p>
-                <h3>Your learning space</h3>
-            </div>
-            <div class="topbar-right">
-                <span class="online-status"><span class="status-dot"></span> AI online</span>
-                <div class="user-avatar">SS</div>
-            </div>
-        </header>
+                <div class="brand-icon">✦</div>
 
-        <section class="welcome-heading">
-            <div class="eyebrow"><span></span> YOUR VLSI COMPANION</div>
-            <h1>What are we <span>learning</span> today?</h1>
-            <p>Explore electronics and semiconductor concepts, one question at a time.</p>
-            <div class="powered-pill">✦ &nbsp;Powered by Sarvam AI</div>
-        </section>
-
-        <section class="chat-panel">
-            <div class="chat-header">
-                <div class="assistant-identity">
-                    <div class="assistant-logo">S</div>
-                    <div>
-                        <strong>SiliconSathi</strong>
-                        <small>Your AI learning assistant</small>
-                    </div>
+                <div>
+                    <h1>Silicon<span>Sathi</span></h1>
+                    <p>YOUR VLSI LEARNING COMPANION</p>
                 </div>
-                <span class="ready-status"><span class="status-dot"></span> Ready to help</span>
+
             </div>
 
-            <div class="messages" id="messages">
-                <div class="welcome-screen" id="welcome-screen">
-                    <div class="welcome-icon">✦</div>
-                    <p class="welcome-eyebrow">WELCOME TO SILICONSATHI</p>
-                    <h2>Let's make complex concepts <span>click.</span></h2>
-                    <p class="welcome-description">
-                        I'm here to help you understand VLSI, electronics and semiconductor technology.
-                        <br>Ask me anything to get started.
+            <div class="auth-heading">
+
+                <div class="auth-icon">◈</div>
+
+                <h2 id="auth-title">Welcome back</h2>
+
+                <p id="auth-description">
+                    Log in to continue learning and access your
+                    saved conversations from any device.
+                </p>
+
+            </div>
+
+            <form id="auth-form">
+
+                <div id="name-field" class="form-group" hidden>
+
+                    <label for="auth-name">Full name</label>
+
+                    <input
+                        type="text"
+                        id="auth-name"
+                        placeholder="Enter your name"
+                        autocomplete="name"
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="auth-email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="auth-email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="auth-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="auth-password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        minlength="6"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="auth-submit"
+                    class="primary-button auth-submit">
+                    Log in
+                </button>
+
+                <p id="auth-message" class="auth-message"
+                   aria-live="polite"></p>
+
+            </form>
+
+            <div class="auth-switch">
+
+                <span id="auth-switch-text">
+                    New to SiliconSathi?
+                </span>
+
+                <button type="button" id="auth-switch">
+                    Create account
+                </button>
+
+            </div>
+
+            <div class="auth-footer">
+                Your learning journey, saved securely.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+         MAIN APPLICATION
+    ========================================== -->
+
+    <div id="app-shell" class="app-shell" hidden>
+
+
+        <!-- =====================================
+             LEFT SIDEBAR
+        ====================================== -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+
+                <div class="brand">
+
+                    <div class="brand-icon">✦</div>
+
+                    <div>
+                        <h1>Silicon<span>Sathi</span></h1>
+                        <p>VLSI LEARNING ASSISTANT</p>
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="new-chat"
+                    class="new-chat-button">
+
+                    <span>＋</span>
+                    New conversation
+
+                </button>
+
+
+                <div class="sidebar-section history-section">
+
+                    <div class="section-heading">
+
+                        <span>YOUR HISTORY</span>
+
+                        <span id="history-count"
+                              class="history-count"></span>
+
+                    </div>
+
+                    <div id="history-list" class="history-list">
+
+                        <p class="history-empty">
+                            No saved conversations yet.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="sidebar-section topics-section">
+
+                    <div class="section-heading">
+                        EXPLORE
+                    </div>
+
+                    <div class="topic-links">
+
+                        <button type="button" id="nav-tutor">
+                            <span>⌂</span>
+                            AI Tutor
+                        </button>
+
+                        <button type="button" id="nav-modes">
+                            <span>◈</span>
+                            Learning modes
+                        </button>
+
+                        <button type="button" id="nav-voice">
+                            <span>♫</span>
+                            Voice learning
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="sidebar-bottom">
+
+                <div class="account-card">
+
+                    <div class="account-avatar">S</div>
+
+                    <div class="account-info">
+
+                        <strong>SiliconSathi User</strong>
+
+                        <span id="account-email">
+                            Signed in
+                        </span>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        id="logout-button"
+                        class="logout-button"
+                        title="Log out">
+
+                        ↗
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =====================================
+             MAIN CHAT AREA
+        ====================================== -->
+
+        <main class="main-area">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <div class="online-indicator"></div>
+
+                    <span>AI TUTOR</span>
+
+                    <span class="topbar-divider">/</span>
+
+                    <span class="topbar-subtitle">
+                        Semiconductor learning
+                    </span>
+
+                </div>
+
+                <div class="topbar-right">
+
+                    <span class="secure-label">
+                        <span>●</span>
+                        Your history is saved
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- CHAT PANEL -->
+
+            <section class="chat-panel">
+
+                <div
+                    id="messages"
+                    class="messages"
+                    aria-live="polite">
+
+                    <div class="welcome-screen"
+                         id="welcome-screen">
+
+                        <div class="welcome-icon">✦</div>
+
+                        <p class="welcome-eyebrow">
+                            WELCOME TO SILICONSATHI
+                        </p>
+
+                        <h2>
+                            Let's make complex concepts
+                            <span>click.</span>
+                        </h2>
+
+                        <p class="welcome-description">
+
+                            I'm here to help you understand VLSI,
+                            electronics and semiconductor technology.
+
+                            <br>
+
+                            Ask me anything to get started.
+
+                        </p>
+
+
+                        <div class="prompt-grid">
+
+                            <button
+                                class="prompt-card"
+                                data-prompt="Explain the working principle of a MOSFET with a simple example.">
+
+                                <span class="prompt-icon cyan-bg">⌁</span>
+
+                                <span class="prompt-text">
+
+                                    <strong>Understand MOSFETs</strong>
+
+                                    <small>
+                                        Start with the fundamentals
+                                    </small>
+
+                                </span>
+
+                                <span class="prompt-arrow">↗</span>
+
+                            </button>
+
+
+                            <button
+                                class="prompt-card"
+                                data-prompt="Compare NMOS and PMOS transistors in a table.">
+
+                                <span class="prompt-icon purple-bg">◇</span>
+
+                                <span class="prompt-text">
+
+                                    <strong>Compare NMOS &amp; PMOS</strong>
+
+                                    <small>
+                                        Explore their differences
+                                    </small>
+
+                                </span>
+
+                                <span class="prompt-arrow">↗</span>
+
+                            </button>
+
+
+                            <button
+                                class="prompt-card"
+                                data-prompt="Teach me CMOS logic with simple circuit examples.">
+
+                                <span class="prompt-icon green-bg">⌘</span>
+
+                                <span class="prompt-text">
+
+                                    <strong>Learn CMOS logic</strong>
+
+                                    <small>
+                                        Explore digital circuits
+                                    </small>
+
+                                </span>
+
+                                <span class="prompt-arrow">↗</span>
+
+                            </button>
+
+
+                            <button
+                                class="prompt-card"
+                                data-prompt="Ask me beginner-level VLSI interview questions one by one.">
+
+                                <span class="prompt-icon yellow-bg">◎</span>
+
+                                <span class="prompt-text">
+
+                                    <strong>Practice interviews</strong>
+
+                                    <small>
+                                        Test your understanding
+                                    </small>
+
+                                </span>
+
+                                <span class="prompt-arrow">↗</span>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- VOICE STATUS -->
+
+                <div
+                    id="voice-status"
+                    class="voice-status"
+                    aria-live="polite">
+                </div>
+
+
+                <!-- CHAT COMPOSER -->
+
+                <div class="composer-wrapper">
+
+                    <form id="chat-form" class="chat-form">
+
+                        <div class="composer">
+
+                            <textarea
+                                id="user-input"
+                                placeholder="Ask anything about VLSI, electronics or semiconductors..."
+                                rows="1"
+                                aria-label="Your message">
+                            </textarea>
+
+
+                            <div class="composer-actions">
+
+                                <button
+                                    type="button"
+                                    id="mic-button"
+                                    class="mic-button"
+                                    title="Start voice input"
+                                    aria-label="Start voice input">
+
+                                    🎙
+
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    id="send-button"
+                                    class="send-button"
+                                    aria-label="Send message">
+
+                                    ↑
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    <p class="composer-note">
+
+                        SiliconSathi can make mistakes.
+                        Verify important technical information.
+
                     </p>
 
-                    <div class="prompt-grid">
-                        <button class="prompt-card" data-prompt="Explain the working principle of a MOSFET with a simple example.">
-                            <span class="prompt-icon cyan-bg">⌁</span>
-                            <span><strong>Understand MOSFETs</strong><small>Start with the fundamentals</small></span>
-                            <span class="prompt-arrow">↗</span>
-                        </button>
-
-                        <button class="prompt-card" data-prompt="Compare NMOS and PMOS transistors in a table.">
-                            <span class="prompt-icon purple-bg">◇</span>
-                            <span><strong>Compare NMOS &amp; PMOS</strong><small>Explore their differences</small></span>
-                            <span class="prompt-arrow">↗</span>
-                        </button>
-
-                        <button class="prompt-card" data-prompt="Teach me CMOS logic with simple circuit examples.">
-                            <span class="prompt-icon green-bg">⌘</span>
-                            <span><strong>Learn CMOS logic</strong><small>Explore digital circuits</small></span>
-                            <span class="prompt-arrow">↗</span>
-                        </button>
-
-                        <button class="prompt-card" data-prompt="Ask me beginner-level VLSI interview questions one by one.">
-                            <span class="prompt-icon yellow-bg">◎</span>
-                            <span><strong>Practice interviews</strong><small>Test your understanding</small></span>
-                            <span class="prompt-arrow">↗</span>
-                        </button>
-                    </div>
                 </div>
-            </div>
 
-            <div class="voice-status" id="voice-status" aria-live="polite"></div>
+            </section>
 
-            <form class="chat-composer" id="chat-form">
-                <textarea id="user-input" rows="1"
-                    placeholder="Ask SiliconSathi anything about VLSI..."
-                    autocomplete="off"></textarea>
+        </main>
 
-                <div class="composer-bottom">
-                    <div class="composer-hint">
-                        <span>↵</span> Enter to send · Shift + Enter for a new line
-                    </div>
-                    <div class="composer-actions">
-                        <button type="button" class="mic-button" id="mic-button" title="Start voice input">🎙</button>
-                        <button type="submit" class="send-button" id="send-button">
-                            Send <span>↑</span>
-                        </button>
-                    </div>
+
+        <!-- =====================================
+             RIGHT SETTINGS PANEL
+        ====================================== -->
+
+        <aside class="settings-panel">
+
+            <div class="settings-header">
+
+                <div class="settings-icon">⚙</div>
+
+                <div>
+                    <h2>Learning setup</h2>
+                    <p>Personalise your session</p>
                 </div>
-            </form>
-            <p class="privacy-note">SiliconSathi can make mistakes. Verify important technical information.</p>
-        </section>
-    </main>
 
-    <aside class="settings-panel">
-        <div class="settings-heading">
-            <p class="section-label">PERSONALIZE</p>
-            <h2>Learning controls <span>☷</span></h2>
-        </div>
-
-        <section class="settings-card">
-            <div class="settings-card-title">
-                <div class="settings-icon cyan-bg">◇</div>
-                <div><strong>Learning mode</strong><small>Choose how you want to learn</small></div>
             </div>
 
-            <label class="field-label" for="learning-mode">CURRENT MODE</label>
-            <select id="learning-mode">
-                <option value="auto">✨ Auto Mode (Recommended)</option>
-                <option value="study">📘 Study Mode</option>
-                <option value="interview">🎯 Interview Mode</option>
-                <option value="quiz">🧠 Quiz Mode</option>
-                <option value="bilingual">🌐 Tamil + English Mode</option>
-            </select>
-            <p class="setting-description">ⓘ &nbsp;Auto Mode selects a learning style based on your question.</p>
-        </section>
 
-        <section class="settings-card">
-            <div class="settings-card-title">
-                <div class="settings-icon purple-bg">文</div>
-                <div><strong>Language support</strong><small>Speak naturally</small></div>
+            <div class="settings-content">
+
+                <!-- Learning mode -->
+
+                <div class="setting-group">
+
+                    <div class="setting-label">
+                        <span class="setting-symbol">◈</span>
+                        <span>Learning mode</span>
+                    </div>
+
+                    <select id="learning-mode">
+
+                        <option value="auto">
+                            ✨ Auto mode
+                        </option>
+
+                        <option value="study">
+                            📘 Study mode
+                        </option>
+
+                        <option value="interview">
+                            🎯 Interview mode
+                        </option>
+
+                        <option value="quiz">
+                            🧠 Quiz mode
+                        </option>
+
+                        <option value="bilingual">
+                            🌐 Bilingual mode
+                        </option>
+
+                    </select>
+
+                    <p class="setting-description">
+                        Choose how SiliconSathi teaches you.
+                    </p>
+
+                </div>
+
+
+                <div class="setting-divider"></div>
+
+
+                <!-- Voice languages -->
+
+                <div class="setting-group">
+
+                    <div class="setting-label">
+                        <span class="setting-symbol">♫</span>
+                        <span>Voice learning</span>
+                    </div>
+
+                    <div class="voice-language-card">
+
+                        <div class="voice-language-icon">
+                            EN
+                        </div>
+
+                        <div>
+                            <strong>English</strong>
+                            <small>Speech recognition and audio</small>
+                        </div>
+
+                        <span class="language-check">✓</span>
+
+                    </div>
+
+
+                    <div class="voice-language-card">
+
+                        <div class="voice-language-icon tamil-icon">
+                            த
+
+                        </div>
+
+                        <div>
+                            <strong>Tamil</strong>
+                            <small>தமிழ் குரல் ஆதரவு</small>
+                        </div>
+
+                        <span class="language-check">✓</span>
+
+                    </div>
+
+
+                    <div class="voice-language-card">
+
+                        <div class="voice-language-icon mixed-icon">
+                            T+
+                        </div>
+
+                        <div>
+                            <strong>Tanglish</strong>
+                            <small>English + Tamil mixed speech</small>
+                        </div>
+
+                        <span class="language-check">✓</span>
+
+                    </div>
+
+                    <p class="setting-description">
+                        Speak naturally. Your language style
+                        is detected automatically.
+                    </p>
+
+                </div>
+
+
+                <div class="setting-divider"></div>
+
+
+                <!-- Learning tips -->
+
+                <div class="tip-card">
+
+                    <div class="tip-icon">✧</div>
+
+                    <strong>Learning tip</strong>
+
+                    <p>
+                        Ask follow-up questions to explore
+                        difficult concepts step by step.
+                    </p>
+
+                </div>
+
             </div>
 
-            <div class="language-row">
-                <span class="language-icon">EN</span>
-                <div><strong>English</strong><small>Text &amp; voice</small></div>
-                <span class="check">✓</span>
-            </div>
-            <div class="language-row">
-                <span class="language-icon tamil">அ</span>
-                <div><strong>தமிழ்</strong><small>Text &amp; voice</small></div>
-                <span class="check">✓</span>
-            </div>
-            <div class="language-row">
-                <span class="language-icon mixed">EN+</span>
-                <div><strong>Tamil + English</strong><small>Code-mixed speech</small></div>
-                <span class="check">✓</span>
-            </div>
-        </section>
 
-        <section class="settings-card">
-            <div class="settings-card-title">
-                <div class="settings-icon green-bg">◖</div>
-                <div><strong>Voice assistant</strong><small>Talk or listen to answers</small></div>
+            <div class="settings-footer">
+
+                <span class="footer-dot"></span>
+
+                Powered by Sarvam AI
+
             </div>
 
-            <div class="voice-setting-row">
-                <span class="voice-setting-icon">🎙</span>
-                <div><strong>Voice input</strong><small>Tap the mic to record</small></div>
-                <span class="ready-label">READY</span>
-            </div>
-            <div class="voice-setting-row">
-                <span class="voice-setting-icon">♫</span>
-                <div><strong>Read aloud</strong><small>Use Listen below an answer</small></div>
-                <span class="ready-label">READY</span>
-            </div>
-        </section>
+        </aside>
 
-        <div class="help-card">
-            <span>✦</span>
-            <div><strong>Keep exploring</strong><small>Every great engineer starts with a question.</small></div>
-        </div>
-    </aside>
-</div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script>
-    window.MathJax = {
-        tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
-        options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
-    };
-</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <!-- SUPABASE CONFIGURATION -->
+
+    <script>
+        window.SILICONSATHI_SUPABASE_URL =
+            {{ supabase_url | tojson }};
+
+        window.SILICONSATHI_SUPABASE_ANON_KEY =
+            {{ supabase_anon_key | tojson }};
+    </script>
+
+
+    <!-- APPLICATION JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
 </body>
 </html>

@@ -1,481 +1,1247 @@
-const chatForm = document.getElementById("chat-form");
-const userInput = document.getElementById("user-input");
-const messages = document.getElementById("messages");
-const sendButton = document.getElementById("send-button");
-const micButton = document.getElementById("mic-button");
-const voiceStatus = document.getElementById("voice-status");
-const learningMode = document.getElementById("learning-mode");
-const newChatButton = document.getElementById("new-chat");
-const welcomeScreen = document.getElementById("welcome-screen");
 
+const $ = id => document.getElementById(id);
+
+const authScreen = $("auth-screen");
+const appShell = $("app-shell");
+
+const authForm = $("auth-form");
+const authTitle = $("auth-title");
+const authDescription = $("auth-description");
+const authSubmit = $("auth-submit");
+const authMessage = $("auth-message");
+const authSwitch = $("auth-switch");
+
+const nameField = $("name-field");
+const authSwitchText = $("auth-switch-text");
+
+const chatForm = $("chat-form");
+const userInput = $("user-input");
+const messages = $("messages");
+
+const sendButton = $("send-button");
+const micButton = $("mic-button");
+const voiceStatus = $("voice-status");
+
+const learningMode = $("learning-mode");
+const newChatButton = $("new-chat");
+const historyList = $("history-list");
+
+let supabaseClient = null;
+let authMode = "login";
+let session = null;
+
+let currentConversationId = null;
 let conversationHistory = [];
+
 let mediaRecorder = null;
 let recordedChunks = [];
 let isRecording = false;
 let currentAudio = null;
+
+let latestVoiceStyle = "english";
 
 marked.setOptions({
     breaks: true,
     gfm: true
 });
 
-// -----------------------------
-// MARKDOWN RENDERING
-// -----------------------------
 
-function renderMarkdown(text) {
-    const html = marked.parse(text);
-    return DOMPurify.sanitize(html);
+// --------------------------------------------------
+// AUTHENTICATION SCREEN
+// --------------------------------------------------
+
+function setAuthMode(signup) {
+
+    authMode = signup ? "signup" : "login";
+
+    authTitle.textContent = signup
+        ? "Create your account"
+        : "Welcome back";
+
+    authDescription.textContent = signup
+        ? "Create an account to save your learning journey and access it from any device."
+        : "Log in to continue learning and access your saved conversations from any device.";
+
+    authSubmit.textContent = signup
+        ? "Create account"
+        : "Log in";
+
+    nameField.hidden = !signup;
+
+    $("auth-name").required = signup;
+
+    $("auth-password").autocomplete = signup
+        ? "new-password"
+        : "current-password";
+
+    authSwitchText.textContent = signup
+        ? "Already have an account?"
+        : "New to SiliconSathi?";
+
+    authSwitch.textContent = signup
+        ? "Log in"
+        : "Create account";
+
+    authMessage.textContent = "";
+    authMessage.classList.remove("error");
 }
 
+
+function showAuthMessage(message, error = false) {
+
+    authMessage.textContent = message;
+
+    authMessage.classList.toggle("error", error);
+}
+
+
+function showWorkspace() {
+
+    authScreen.hidden = true;
+    appShell.hidden = false;
+
+    $("account-email").textContent =
+        session?.user?.email || "Signed in";
+}
+
+
+function showLogin() {
+
+    appShell.hidden = true;
+    authScreen.hidden = false;
+
+    setAuthMode(false);
+}
+
+
+// --------------------------------------------------
+// AUTHENTICATED API REQUESTS
+// --------------------------------------------------
+
+function authHeaders() {
+
+    const token = session?.access_token;
+
+    if (!token) {
+        throw new Error("Please log in again.");
+    }
+
+    return {
+        "Authorization": `Bearer ${token}`
+    };
+}
+
+
+async function apiFetch(url, options = {}) {
+
+    const headers = {
+        ...(options.headers || {}),
+        ...authHeaders()
+    };
+
+    const response = await fetch(url, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+
+        if (response.status === 401) {
+            await logout(false);
+        }
+
+        throw new Error(data.error || "Request failed.");
+    }
+
+    return data;
+}
+
+
+// --------------------------------------------------
+// LOGIN AND SIGNUP
+// --------------------------------------------------
+
+authSwitch.addEventListener("click", () => {
+    setAuthMode(authMode !== "signup");
+});
+
+
+authForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!supabaseClient) {
+
+        showAuthMessage(
+            "Supabase is not configured. Check the server environment variables.",
+            true
+        );
+
+        return;
+    }
+
+    authSubmit.disabled = true;
+
+    showAuthMessage(
+        authMode === "signup"
+            ? "Creating your account..."
+            : "Logging in..."
+    );
+
+    const email = $("auth-email").value.trim();
+    const password = $("auth-password").value;
+
+    try {
+
+        if (authMode === "signup") {
+
+            const { data, error } =
+                await supabaseClient.auth.signUp({
+
+                    email,
+                    password,
+
+                    options: {
+                        data: {
+                            full_name: $("auth-name").value.trim()
+                        }
+                    }
+
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            if (data.session) {
+
+                session = data.session;
+
+                await enterWorkspace();
+
+            } else {
+
+                setAuthMode(false);
+
+                showAuthMessage(
+                    "Account created. Check your email for a confirmation link, then log in."
+                );
+
+            }
+
+        } else {
+
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+
+                    email,
+                    password
+
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            session = data.session;
+
+            await enterWorkspace();
+        }
+
+    } catch (error) {
+
+        showAuthMessage(
+            error.message || "Authentication failed.",
+            true
+        );
+
+    } finally {
+
+        authSubmit.disabled = false;
+    }
+
+});
+
+
+// --------------------------------------------------
+// ENTER WORKSPACE
+// --------------------------------------------------
+
+async function enterWorkspace() {
+
+    showWorkspace();
+
+    try {
+
+        await loadHistory();
+
+        startFreshChat();
+
+    } catch (error) {
+
+        voiceStatus.textContent =
+            "Could not load your saved conversations: " + error.message;
+
+    }
+}
+
+
+// --------------------------------------------------
+// LOGOUT
+// --------------------------------------------------
+
+async function logout(callSupabase = true) {
+
+    if (callSupabase && supabaseClient) {
+
+        try {
+            await supabaseClient.auth.signOut();
+        } catch (error) {
+            console.error(error);
+        }
+
+    }
+
+    session = null;
+
+    currentConversationId = null;
+    conversationHistory = [];
+
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+    }
+
+    showLogin();
+}
+
+
+$("logout-button").addEventListener("click", () => logout());
+
+
+// --------------------------------------------------
+// MARKDOWN RENDERING
+// --------------------------------------------------
+
+function renderMarkdown(text) {
+
+    return DOMPurify.sanitize(
+        marked.parse(text)
+    );
+}
+
+
 function scrollToBottom() {
+
     messages.scrollTop = messages.scrollHeight;
 }
 
+
 function removeWelcomeScreen() {
-    const welcome = document.getElementById("welcome-screen");
-    if (welcome) welcome.remove();
+
+    const welcome = $("welcome-screen");
+
+    if (welcome) {
+        welcome.remove();
+    }
 }
 
-// -----------------------------
-// MESSAGE DISPLAY
-// -----------------------------
 
-function addMessage(text, sender) {
+// --------------------------------------------------
+// DISPLAY MESSAGES
+// --------------------------------------------------
+
+function addMessage(text, sender, voiceStyle = "english") {
+
     removeWelcomeScreen();
 
     const message = document.createElement("div");
+
     message.className = sender === "user"
         ? "message user-message"
         : "message ai-message";
 
     const content = document.createElement("div");
+
     content.className = "message-content";
 
     if (sender === "user") {
+
         content.textContent = text;
+
     } else {
+
         content.innerHTML = renderMarkdown(text);
+
     }
 
     message.appendChild(content);
 
+
+    // Listen button for assistant messages
+
     if (sender === "assistant") {
+
         const actions = document.createElement("div");
+
         actions.className = "message-actions";
 
         const speakButton = document.createElement("button");
+
         speakButton.className = "speak-button";
         speakButton.textContent = "♫ Listen";
         speakButton.type = "button";
 
         speakButton.addEventListener("click", () => {
-            speakText(text, speakButton);
+
+            speakText(
+                text,
+                speakButton,
+                voiceStyle
+            );
+
         });
 
         actions.appendChild(speakButton);
+
         message.appendChild(actions);
     }
 
     messages.appendChild(message);
 
     if (sender === "assistant" && window.MathJax) {
-        MathJax.typesetPromise([message]).catch(error => {
-            console.error("MathJax error:", error);
-        });
+
+        MathJax.typesetPromise([message]).catch(console.error);
+
     }
 
     scrollToBottom();
 }
 
+
+// --------------------------------------------------
+// TYPING INDICATOR
+// --------------------------------------------------
+
 function showTyping() {
+
     const typing = document.createElement("div");
+
     typing.className = "typing-indicator";
     typing.id = "typing-indicator";
+
     typing.textContent = "SiliconSathi is thinking...";
+
     messages.appendChild(typing);
+
     scrollToBottom();
 }
 
+
 function removeTyping() {
-    const typing = document.getElementById("typing-indicator");
-    if (typing) typing.remove();
+
+    const typing = $("typing-indicator");
+
+    if (typing) {
+        typing.remove();
+    }
 }
 
-// -----------------------------
-// CHAT REQUEST
-// -----------------------------
 
-async function sendMessage(message) {
+// --------------------------------------------------
+// SEND MESSAGE
+// --------------------------------------------------
+
+async function sendMessage(message, voiceStyle = null) {
+
     message = message.trim();
 
-    if (!message || sendButton.disabled) return;
+    if (!message || sendButton.disabled) {
+        return;
+    }
+
+    if (!session) {
+        showLogin();
+        return;
+    }
 
     addMessage(message, "user");
-
-    conversationHistory.push({
-        role: "user",
-        content: message
-    });
 
     userInput.value = "";
     userInput.style.height = "auto";
 
     sendButton.disabled = true;
+
     showTyping();
 
     try {
-        const response = await fetch("/chat", {
+
+        const data = await apiFetch("/chat", {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                message: message,
-                mode: learningMode.value,
-                history: conversationHistory.slice(0, -1)
-            })
-        });
 
-        const data = await response.json();
+            body: JSON.stringify({
+
+                message,
+
+                mode: learningMode.value,
+
+                conversation_id: currentConversationId,
+
+                voice_style: voiceStyle || latestVoiceStyle
+
+            })
+
+        });
 
         removeTyping();
 
-        if (!response.ok) {
-            throw new Error(data.error || "Unable to get a response.");
-        }
-
-        const answer = data.answer || data.response || data.message;
+        const answer =
+            data.response ||
+            data.answer ||
+            data.message;
 
         if (!answer) {
             throw new Error("The server returned an empty response.");
         }
 
-        addMessage(answer, "assistant");
+        currentConversationId = data.conversation_id;
 
-        conversationHistory.push({
-            role: "assistant",
-            content: answer
-        });
+        conversationHistory.push(
+            {
+                role: "user",
+                content: message
+            },
+            {
+                role: "assistant",
+                content: answer
+            }
+        );
 
-        if (data.mode_used) {
-            voiceStatus.textContent = "Learning mode: " + data.mode_used;
-        } else {
-            voiceStatus.textContent = "";
-        }
+        addMessage(
+            answer,
+            "assistant",
+            data.voice_style || voiceStyle || latestVoiceStyle
+        );
+
+        voiceStatus.textContent =
+            "Learning mode: " + data.mode;
+
+        await loadHistory();
 
     } catch (error) {
+
         removeTyping();
 
         addMessage(
-            "Sorry, something went wrong: " + error.message +
-            "\n\nPlease check that the Flask server is running and try again.",
+            "Sorry, something went wrong: " + error.message,
             "assistant"
         );
 
         console.error("Chat error:", error);
 
     } finally {
+
         sendButton.disabled = false;
+
         userInput.focus();
     }
 }
 
-// -----------------------------
-// FORM EVENTS
-// -----------------------------
+
+// --------------------------------------------------
+// CHAT INPUT
+// --------------------------------------------------
 
 chatForm.addEventListener("submit", event => {
+
     event.preventDefault();
+
     sendMessage(userInput.value);
+
 });
+
 
 userInput.addEventListener("keydown", event => {
+
     if (event.key === "Enter" && !event.shiftKey) {
+
         event.preventDefault();
+
         chatForm.requestSubmit();
     }
+
 });
+
 
 userInput.addEventListener("input", () => {
+
     userInput.style.height = "auto";
+
     userInput.style.height =
         Math.min(userInput.scrollHeight, 140) + "px";
+
 });
 
-// -----------------------------
-// QUICK PROMPTS
-// -----------------------------
 
-document.querySelectorAll("[data-prompt]").forEach(button => {
-    button.addEventListener("click", () => {
-        const prompt = button.dataset.prompt;
-        userInput.value = prompt;
-        sendMessage(prompt);
-    });
-});
-
-// -----------------------------
+// --------------------------------------------------
 // NEW CONVERSATION
-// -----------------------------
+// --------------------------------------------------
 
-newChatButton.addEventListener("click", () => {
+function startFreshChat() {
+
+    currentConversationId = null;
     conversationHistory = [];
+
     messages.innerHTML = `
+
         <div class="welcome-screen" id="welcome-screen">
+
             <div class="welcome-icon">✦</div>
-            <p class="welcome-eyebrow">WELCOME TO SILICONSATHI</p>
-            <h2>Let's make complex concepts <span>click.</span></h2>
-            <p class="welcome-description">
-                I'm here to help you understand VLSI, electronics and semiconductor technology.
-                <br>Ask me anything to get started.
+
+            <p class="welcome-eyebrow">
+                WELCOME TO SILICONSATHI
             </p>
+
+            <h2>
+                Let's make complex concepts <span>click.</span>
+            </h2>
+
+            <p class="welcome-description">
+                I'm here to help you understand VLSI,
+                electronics and semiconductor technology.
+                <br>
+                Ask me anything to get started.
+            </p>
+
             <div class="prompt-grid">
-                <button class="prompt-card" data-prompt="Explain the working principle of a MOSFET with a simple example.">
+
+                <button class="prompt-card"
+                    data-prompt="Explain the working principle of a MOSFET with a simple example.">
+
                     <span class="prompt-icon cyan-bg">⌁</span>
-                    <span><strong>Understand MOSFETs</strong><small>Start with the fundamentals</small></span>
+
+                    <span>
+                        <strong>Understand MOSFETs</strong>
+                        <small>Start with the fundamentals</small>
+                    </span>
+
                     <span class="prompt-arrow">↗</span>
+
                 </button>
-                <button class="prompt-card" data-prompt="Compare NMOS and PMOS transistors in a table.">
+
+
+                <button class="prompt-card"
+                    data-prompt="Compare NMOS and PMOS transistors in a table.">
+
                     <span class="prompt-icon purple-bg">◇</span>
-                    <span><strong>Compare NMOS &amp; PMOS</strong><small>Explore their differences</small></span>
+
+                    <span>
+                        <strong>Compare NMOS &amp; PMOS</strong>
+                        <small>Explore their differences</small>
+                    </span>
+
                     <span class="prompt-arrow">↗</span>
+
                 </button>
-                <button class="prompt-card" data-prompt="Teach me CMOS logic with simple circuit examples.">
+
+
+                <button class="prompt-card"
+                    data-prompt="Teach me CMOS logic with simple circuit examples.">
+
                     <span class="prompt-icon green-bg">⌘</span>
-                    <span><strong>Learn CMOS logic</strong><small>Explore digital circuits</small></span>
+
+                    <span>
+                        <strong>Learn CMOS logic</strong>
+                        <small>Explore digital circuits</small>
+                    </span>
+
                     <span class="prompt-arrow">↗</span>
+
                 </button>
-                <button class="prompt-card" data-prompt="Ask me beginner-level VLSI interview questions one by one.">
+
+
+                <button class="prompt-card"
+                    data-prompt="Ask me beginner-level VLSI interview questions one by one.">
+
                     <span class="prompt-icon yellow-bg">◎</span>
-                    <span><strong>Practice interviews</strong><small>Test your understanding</small></span>
+
+                    <span>
+                        <strong>Practice interviews</strong>
+                        <small>Test your understanding</small>
+                    </span>
+
                     <span class="prompt-arrow">↗</span>
+
                 </button>
+
             </div>
+
         </div>
+
     `;
 
-    attachPromptEvents();
     voiceStatus.textContent = "";
-    userInput.value = "";
-    userInput.focus();
-});
 
-function attachPromptEvents() {
-    document.querySelectorAll("[data-prompt]").forEach(button => {
-        button.addEventListener("click", () => {
-            const prompt = button.dataset.prompt;
-            userInput.value = prompt;
-            sendMessage(prompt);
-        });
-    });
+    userInput.value = "";
+
+    attachPromptEvents();
 }
 
-// -----------------------------
-// VOICE INPUT - SARVAM STT
-// -----------------------------
+
+newChatButton.addEventListener("click", startFreshChat);
+
+
+// --------------------------------------------------
+// QUICK PROMPTS
+// --------------------------------------------------
+
+function attachPromptEvents() {
+
+    document.querySelectorAll("[data-prompt]").forEach(button => {
+
+        if (button.dataset.bound === "1") {
+            return;
+        }
+
+        button.dataset.bound = "1";
+
+        button.addEventListener("click", () => {
+
+            const prompt = button.dataset.prompt;
+
+            userInput.value = prompt;
+
+            sendMessage(prompt);
+
+        });
+
+    });
+
+}
+
+
+// --------------------------------------------------
+// LOAD SAVED CONVERSATIONS
+// --------------------------------------------------
+
+async function loadHistory() {
+
+    const data = await apiFetch("/api/conversations");
+
+    const items = data.conversations || [];
+
+    $("history-count").textContent =
+        items.length ? String(items.length) : "";
+
+    historyList.innerHTML = "";
+
+    if (!items.length) {
+
+        historyList.innerHTML = `
+            <p class="history-empty">
+                No saved conversations yet.
+            </p>
+        `;
+
+        return;
+    }
+
+    items.forEach(item => {
+
+        const row = document.createElement("div");
+
+        row.className =
+            "history-item" +
+            (item.id === currentConversationId ? " active" : "");
+
+
+        // Open conversation button
+
+        const open = document.createElement("button");
+
+        open.className = "history-open";
+        open.type = "button";
+
+        open.textContent = item.title || "New conversation";
+        open.title = open.textContent;
+
+        open.addEventListener("click", () => {
+            openConversation(item.id);
+        });
+
+
+        // Delete conversation button
+
+        const del = document.createElement("button");
+
+        del.className = "history-delete";
+        del.type = "button";
+
+        del.textContent = "×";
+        del.title = "Delete conversation";
+
+        del.addEventListener("click", async () => {
+
+            if (!confirm("Delete this conversation permanently?")) {
+                return;
+            }
+
+            try {
+
+                await apiFetch(
+                    `/api/conversations/${encodeURIComponent(item.id)}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (currentConversationId === item.id) {
+                    startFreshChat();
+                }
+
+                await loadHistory();
+
+            } catch (error) {
+
+                voiceStatus.textContent = error.message;
+
+            }
+
+        });
+
+        row.append(open, del);
+
+        historyList.appendChild(row);
+
+    });
+
+}
+
+
+// --------------------------------------------------
+// OPEN SAVED CONVERSATION
+// --------------------------------------------------
+
+async function openConversation(id) {
+
+    try {
+
+        const data = await apiFetch(
+            `/api/conversations/${encodeURIComponent(id)}`
+        );
+
+        currentConversationId = id;
+
+        conversationHistory = [];
+
+        messages.innerHTML = "";
+
+        (data.messages || []).forEach(item => {
+
+            if (!["user", "assistant"].includes(item.role)) {
+                return;
+            }
+
+            conversationHistory.push({
+                role: item.role,
+                content: item.content
+            });
+
+            addMessage(
+                item.content,
+                item.role
+            );
+
+        });
+
+        if (!conversationHistory.length) {
+            startFreshChat();
+        }
+
+        await loadHistory();
+
+        voiceStatus.textContent =
+            "Conversation loaded from your account.";
+
+    } catch (error) {
+
+        voiceStatus.textContent =
+            "Could not open conversation: " + error.message;
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// VOICE INPUT
+// --------------------------------------------------
 
 micButton.addEventListener("click", async () => {
+
     if (isRecording) {
         stopRecording();
     } else {
         await startRecording();
     }
+
 });
 
+
 async function startRecording() {
+
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true
-        });
+
+        const stream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
 
         recordedChunks = [];
 
         let options = {};
 
         if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+
             options.mimeType = "audio/webm;codecs=opus";
+
         }
 
         mediaRecorder = new MediaRecorder(stream, options);
 
         mediaRecorder.ondataavailable = event => {
+
             if (event.data.size > 0) {
                 recordedChunks.push(event.data);
             }
+
         };
 
+
         mediaRecorder.onstop = async () => {
-            const audioBlob = new Blob(recordedChunks, {
-                type: mediaRecorder.mimeType || "audio/webm"
-            });
+
+            const blob = new Blob(
+                recordedChunks,
+                {
+                    type: mediaRecorder.mimeType || "audio/webm"
+                }
+            );
 
             stream.getTracks().forEach(track => track.stop());
 
-            if (audioBlob.size > 0) {
-                await transcribeAudio(audioBlob);
+            if (blob.size > 0) {
+                await transcribeAudio(blob);
             }
+
         };
+
 
         mediaRecorder.start();
 
         isRecording = true;
+
         micButton.classList.add("recording");
+
         micButton.textContent = "■";
+
         micButton.title = "Stop recording";
 
         voiceStatus.textContent =
             "● Listening... Speak in English, Tamil, or a mixture of both.";
 
     } catch (error) {
-        console.error("Microphone error:", error);
+
+        console.error(error);
 
         voiceStatus.textContent =
             "Microphone access failed. Please allow microphone permission.";
+
     }
+
 }
 
+
 function stopRecording() {
+
     if (mediaRecorder && isRecording) {
+
         isRecording = false;
+
         mediaRecorder.stop();
 
         micButton.classList.remove("recording");
+
         micButton.textContent = "🎙";
+
         micButton.title = "Start voice input";
 
         voiceStatus.textContent = "Processing your speech...";
+
     }
+
 }
 
-async function transcribeAudio(audioBlob) {
-    try {
-        const formData = new FormData();
 
-        formData.append("audio", audioBlob, "recording.webm");
+// --------------------------------------------------
+// SPEECH RECOGNITION
+// --------------------------------------------------
+
+async function transcribeAudio(blob) {
+
+    try {
+
+        const form = new FormData();
+
+        form.append(
+            "audio",
+            blob,
+            "recording.webm"
+        );
 
         const response = await fetch("/speech-to-text", {
+
             method: "POST",
-            body: formData
+
+            body: form
+
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Speech recognition failed.");
+            throw new Error(
+                data.error || "Speech recognition failed."
+            );
         }
 
         const transcript =
-            data.transcript || data.text || data.transcription;
+            data.transcript ||
+            data.text ||
+            data.transcription;
 
         if (!transcript) {
             throw new Error("No speech was detected.");
         }
 
+        latestVoiceStyle = data.voice_style || "english";
+
         userInput.value = transcript;
+
         userInput.style.height = "auto";
+
         userInput.style.height =
             Math.min(userInput.scrollHeight, 140) + "px";
 
-        voiceStatus.textContent = "Speech recognised. Sending your question...";
+        voiceStatus.textContent =
+            "Speech recognised. Sending your question...";
 
-        await sendMessage(transcript);
+        await sendMessage(
+            transcript,
+            latestVoiceStyle
+        );
 
     } catch (error) {
-        console.error("STT error:", error);
-        voiceStatus.textContent = "Voice recognition error: " + error.message;
+
+        console.error(error);
+
+        voiceStatus.textContent =
+            "Voice recognition error: " + error.message;
+
     }
+
 }
 
-// -----------------------------
-// TEXT TO SPEECH - SARVAM TTS
-// -----------------------------
 
-async function speakText(text, button) {
+// --------------------------------------------------
+// TEXT TO SPEECH
+// --------------------------------------------------
+
+async function speakText(text, button, voiceStyle = "english") {
+
     try {
+
         if (currentAudio) {
+
             currentAudio.pause();
+
             currentAudio = null;
+
         }
 
         button.textContent = "Preparing audio...";
 
         const response = await fetch("/text-to-speech", {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
-                text: text
+
+                text,
+                voice_style: voiceStyle
+
             })
+
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Text-to-speech failed.");
+
+            throw new Error(
+                data.error || "Text-to-speech failed."
+            );
+
         }
 
-        const audioBase64 = data.audio || data.audio_base64;
-
-        if (!audioBase64) {
+        if (!data.audio) {
             throw new Error("No audio was returned.");
         }
 
-        const audioUrl = "data:audio/mp3;base64," + audioBase64;
-
-        currentAudio = new Audio(audioUrl);
+        currentAudio = new Audio(
+            "data:audio/mp3;base64," + data.audio
+        );
 
         button.textContent = "♫ Playing...";
 
         currentAudio.onended = () => {
+
             button.textContent = "♫ Listen";
+
             currentAudio = null;
+
         };
 
         currentAudio.onerror = () => {
+
             button.textContent = "♫ Listen";
-            voiceStatus.textContent = "Unable to play audio.";
+
+            voiceStatus.textContent =
+                "Unable to play audio.";
+
         };
 
         await currentAudio.play();
 
     } catch (error) {
-        console.error("TTS error:", error);
+
+        console.error(error);
+
         button.textContent = "♫ Listen";
-        voiceStatus.textContent = "Audio error: " + error.message;
+
+        voiceStatus.textContent =
+            "Audio error: " + error.message;
+
     }
+
 }
 
-// -----------------------------
-// SIDEBAR NAVIGATION
-// -----------------------------
 
-document.getElementById("nav-tutor").addEventListener("click", () => {
-    document.querySelector(".chat-panel").scrollIntoView({
+// --------------------------------------------------
+// SIDEBAR NAVIGATION
+// --------------------------------------------------
+
+$("nav-tutor").addEventListener("click", () => {
+
+    document.querySelector(".chat-panel")?.scrollIntoView({
         behavior: "smooth"
     });
+
 });
 
-document.getElementById("nav-modes").addEventListener("click", () => {
+
+$("nav-modes").addEventListener("click", () => {
+
     learningMode.focus();
+
     learningMode.scrollIntoView({
         behavior: "smooth",
         block: "center"
     });
+
 });
 
-document.getElementById("nav-voice").addEventListener("click", () => {
+
+$("nav-voice").addEventListener("click", () => {
+
     micButton.scrollIntoView({
         behavior: "smooth",
         block: "center"
     });
+
     micButton.focus();
+
 });
 
-// -----------------------------
-// INITIAL SETUP
-// -----------------------------
+
+// --------------------------------------------------
+// INITIALIZE SUPABASE
+// --------------------------------------------------
+
+async function initialize() {
+
+    if (
+        !window.SILICONSATHI_SUPABASE_URL ||
+        !window.SILICONSATHI_SUPABASE_ANON_KEY ||
+        !window.supabase
+    ) {
+
+        showAuthMessage(
+            "Supabase configuration is missing. Add the URL and publishable key to your server environment.",
+            true
+        );
+
+        return;
+    }
+
+    supabaseClient = window.supabase.createClient(
+        window.SILICONSATHI_SUPABASE_URL,
+        window.SILICONSATHI_SUPABASE_ANON_KEY
+    );
+
+    const { data } =
+        await supabaseClient.auth.getSession();
+
+    session = data.session;
+
+    supabaseClient.auth.onAuthStateChange(
+        (_event, newSession) => {
+
+            session = newSession;
+
+            if (newSession && appShell.hidden) {
+                enterWorkspace();
+            }
+
+        }
+    );
+
+    if (session) {
+
+        await enterWorkspace();
+
+    } else {
+
+        showLogin();
+
+    }
+
+}
+
+
+// --------------------------------------------------
+// START APPLICATION
+// --------------------------------------------------
 
 attachPromptEvents();
-userInput.focus();
+initialize();
