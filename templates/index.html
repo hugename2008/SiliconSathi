@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -159,9 +158,7 @@
     <div id="app-shell" class="app-shell" hidden>
 
 
-        <!-- =====================================
-             LEFT SIDEBAR
-        ====================================== -->
+        <!-- LEFT SIDEBAR -->
 
         <aside class="sidebar">
 
@@ -275,9 +272,7 @@
         </aside>
 
 
-        <!-- =====================================
-             MAIN CHAT AREA
-        ====================================== -->
+        <!-- MAIN CHAT AREA -->
 
         <main class="main-area">
 
@@ -308,8 +303,6 @@
 
             </header>
 
-
-            <!-- CHAT PANEL -->
 
             <section class="chat-panel">
 
@@ -504,9 +497,7 @@
         </main>
 
 
-        <!-- =====================================
-             RIGHT SETTINGS PANEL
-        ====================================== -->
+        <!-- RIGHT SETTINGS PANEL -->
 
         <aside class="settings-panel">
 
@@ -596,7 +587,6 @@
 
                         <div class="voice-language-icon tamil-icon">
                             த
-
                         </div>
 
                         <div>
@@ -668,12 +658,20 @@
 
     <!-- SUPABASE CONFIGURATION -->
 
-    <script>
-        window.SILICONSATHI_SUPABASE_URL =
-            {{ supabase_url | tojson }};
+    <script type="application/json" id="supabase-config">
+    {
+        "url": {{ supabase_url | tojson }},
+        "anonKey": {{ supabase_anon_key | tojson }}
+    }
+    </script>
 
-        window.SILICONSATHI_SUPABASE_ANON_KEY =
-            {{ supabase_anon_key | tojson }};
+    <script>
+        const supabaseConfig = JSON.parse(
+            document.getElementById("supabase-config").textContent
+        );
+
+        window.SILICONSATHI_SUPABASE_URL = supabaseConfig.url;
+        window.SILICONSATHI_SUPABASE_ANON_KEY = supabaseConfig.anonKey;
     </script>
 
 
