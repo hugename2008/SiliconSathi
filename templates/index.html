@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- SiliconSathi Browser Tab Logo -->
+    <link rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='favicon.svg') }}">
+
     <title>SiliconSathi | VLSI Learning Assistant</title>
 
     <link rel="stylesheet"
@@ -40,9 +44,7 @@
 
 <body>
 
-    <!-- =========================================
-         AUTHENTICATION SCREEN
-    ========================================== -->
+    <!-- AUTHENTICATION SCREEN -->
 
     <section id="auth-screen" class="auth-screen">
 
@@ -151,12 +153,9 @@
     </section>
 
 
-    <!-- =========================================
-         MAIN APPLICATION
-    ========================================== -->
+    <!-- MAIN APPLICATION -->
 
     <div id="app-shell" class="app-shell" hidden>
-
 
         <!-- LEFT SIDEBAR -->
 
@@ -175,7 +174,6 @@
 
                 </div>
 
-
                 <button
                     type="button"
                     id="new-chat"
@@ -185,7 +183,6 @@
                     New conversation
 
                 </button>
-
 
                 <div class="sidebar-section history-section">
 
@@ -207,7 +204,6 @@
                     </div>
 
                 </div>
-
 
                 <div class="sidebar-section topics-section">
 
@@ -237,7 +233,6 @@
                 </div>
 
             </div>
-
 
             <div class="sidebar-bottom">
 
@@ -335,7 +330,6 @@
                             Ask me anything to get started.
 
                         </p>
-
 
                         <div class="prompt-grid">
 
@@ -453,7 +447,6 @@
                                 aria-label="Your message">
                             </textarea>
 
-
                             <div class="composer-actions">
 
                                 <button
@@ -511,7 +504,6 @@
                 </div>
 
             </div>
-
 
             <div class="settings-content">
 
