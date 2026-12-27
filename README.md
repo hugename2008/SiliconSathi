@@ -17,43 +17,53 @@
 
 ## About SiliconSathi
 
-**SiliconSathi** is an AI-powered multilingual learning companion designed to make VLSI, semiconductor technology and electronics education more accessible and interactive.
+**SiliconSathi** is an AI-powered learning companion designed to make VLSI, semiconductor technology and electronics education more accessible and interactive.
 
-Powered by Sarvam AI, it helps students understand complex technical concepts through conversational AI, voice interaction and multilingual communication.
+Powered by Sarvam AI, it helps students understand technical concepts through conversational AI, multilingual communication and voice interaction.
 
-Students can interact with SiliconSathi using text or voice and learn in English, Tamil or naturally mixed Tamil-English.
+Students can ask questions using text or voice. SiliconSathi supports English and 10 Indian languages: Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Gujarati, Marathi, Punjabi and Odia. It is designed to respond in the language used by the learner, including handling mixed-language input.
 
-The application also provides individual user accounts and permanent conversation history, allowing students to access their previous learning conversations across devices.
+The application also provides individual user accounts and conversation history, allowing students to revisit previous learning conversations.
 
 ## Key Features
 
 ### AI-Powered Technical Learning
-- Understand VLSI, semiconductor physics, MOSFETs, CMOS and digital electronics.
-- Get step-by-step explanations of complex concepts.
-- Receive examples, equations and technical comparisons.
+- Explanations of VLSI, semiconductor physics, MOSFETs, CMOS and digital electronics.
+- Step-by-step explanations of technical concepts.
+- Examples, equations and technical comparisons.
 
-### Intelligent Learning Modes
-- **Study Mode:** Understand concepts through detailed explanations.
+### Learning Modes
+- **Study Mode:** Learn concepts through explanations.
 - **Interview Mode:** Practise technical interview questions.
-- **Quiz Mode:** Test knowledge through interactive questions.
-- **Automatic Mode:** Automatically selects a suitable learning mode based on the question.
+- **Quiz Mode:** Test knowledge through questions.
+- **Automatic Mode:** Selects a suitable learning mode based on the question.
 
-### Multilingual Communication
-- English conversations.
-- Tamil conversations.
-- Mixed Tamil-English (Tanglish) communication.
-- Language-aware responses.
+### 11-Language Support
+SiliconSathi supports:
+- English
+- Tamil
+- Hindi
+- Telugu
+- Kannada
+- Malayalam
+- Bengali
+- Gujarati
+- Marathi
+- Punjabi
+- Odia
+
+It is designed to understand mixed-language questions and provide responses in the language used by the learner.
 
 ### Voice Interaction
-- Speech-to-text using Sarvam AI.
-- Text-to-speech responses.
-- Voice-based technical learning.
+- Speech-to-text using Sarvam Saaras.
+- Text-to-speech using Sarvam Bulbul.
+- Ask questions by voice and listen to spoken responses.
 
-### Permanent Chat History
-- Individual user registration and login.
+### Accounts and Conversation History
+- User registration and login.
 - Supabase authentication.
-- Persistent conversation storage.
-- Access previous conversations after refreshing or logging in again.
+- Conversation storage.
+- Access previous conversations after signing in again.
 
 ### Interactive Learning Experience
 - Markdown-formatted responses.
@@ -65,11 +75,11 @@ The application also provides individual user accounts and permanent conversatio
 
 | Component | Technology |
 |---|---|
-| AI Language Model | Sarvam AI – sarvam-105b-conversations |
+| AI Language Model | Sarvam AI |
 | Backend | Python, Flask |
 | Frontend | HTML, CSS, JavaScript |
-| Speech Recognition | Sarvam Saaras v4 |
-| Voice Generation | Sarvam Bulbul v4 Flash |
+| Speech Recognition | Sarvam Saaras |
+| Voice Generation | Sarvam Bulbul |
 | Authentication | Supabase Auth |
 | Database | Supabase PostgreSQL |
 | Markdown Rendering | Marked.js |
@@ -80,42 +90,41 @@ The application also provides individual user accounts and permanent conversatio
 ## System Architecture
 
 ```text
-                 STUDENT
-                    |
-                    v
-          SILICONSATHI WEB APP
-             HTML / CSS / JS
-                    |
-          +---------+---------+
-          |                   |
-          v                   v
-     SUPABASE AUTH       FLASK BACKEND
-     User Login          Python / Flask
-          |                   |
-          |          +--------+--------+
-          |          |        |        |
-          |          v        v        v
-          |        SARVAM   SARVAM   SARVAM
-          |        CHAT     STT      TTS
-          |          |        |        |
-          |          +--------+--------+
-          |                   |
-          |                   v
-          |             AI RESPONSE
-          |                   |
-          v                   v
-       SUPABASE DATABASE
-       Conversations
-       Messages
-          |
-          v
-    PERMANENT CHAT HISTORY
+                    STUDENT
+                       |
+                       v
+             SILICONSATHI WEB APP
+                HTML / CSS / JS
+                       |
+             +---------+---------+
+             |                   |
+             v                   v
+        SUPABASE AUTH        FLASK BACKEND
+        User Login           Python / Flask
+                                 |
+                    +------------+------------+
+                    |            |            |
+                    v            v            v
+               SARVAM AI    SARVAM SAARAS  SARVAM BULBUL
+               Responses    Speech-to-text Text-to-speech
+                    |            |            |
+                    +------------+------------+
+                                 |
+                                 v
+                            AI RESPONSE
+                                 |
+                                 v
+                         SUPABASE DATABASE
+                          Conversations
+                            Messages
+                                 |
+                                 v
+                        CONVERSATION HISTORY
 ```
 
 ## Getting Started
 
 ### Prerequisites
-
 - Python installed.
 - Git installed.
 - A Sarvam AI API key.
@@ -137,15 +146,13 @@ python -m venv venv
 Activate it:
 
 **Linux / macOS**
-
 ```bash
 source venv/bin/activate
 ```
 
 **Windows**
-
 ```bash
-venv\Scripts\activate
+venv\\Scripts\\activate
 ```
 
 ### 3. Install dependencies
@@ -156,40 +163,28 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root.
-
-Add the following variables:
+Create a `.env` file in the project root and add the variables required by your deployment:
 
 ```env
 SARVAM_API_KEY=your_sarvam_api_key
-
 SUPABASE_URL=your_supabase_project_url
-
 SUPABASE_ANON_KEY=your_supabase_publishable_key
-
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_secret_key
 ```
 
-Replace the placeholders with your own credentials.
+Replace the placeholders with your own credentials. Check the application code for the exact variables used by your configuration.
 
-**Security notice:**
+**Security notice**
 - Never upload `.env` to GitHub.
 - Never expose your Sarvam API key.
 - Never expose your Supabase service-role key in frontend JavaScript.
-- Use the Supabase publishable key in the frontend and keep the service-role key on the backend only.
+- Keep privileged keys on the backend only.
 
 ### 5. Configure Supabase
 
-Create a Supabase project and configure:
+Create a Supabase project and configure the authentication and database resources used by the application, including the conversations and messages tables and appropriate Row Level Security (RLS) policies.
 
-- Email authentication.
-- A `conversations` table.
-- A `messages` table.
-- Appropriate Row Level Security (RLS) policies.
-
-The database must restrict users to their own conversations and messages.
-
-Configure the required environment variables before starting the application.
+Ensure users can access only their own data.
 
 ### 6. Run SiliconSathi
 
@@ -197,34 +192,23 @@ Configure the required environment variables before starting the application.
 python app.py
 ```
 
-Open the application:
-
-```text
-http://127.0.0.1:5000
-```
+Open `http://127.0.0.1:5000` in your browser.
 
 ## Live Application
 
-Experience SiliconSathi:
-
-**https://siliconsathi.onrender.com/**
-
-The application is deployed using Render and connected to the GitHub repository.
+Try SiliconSathi: **https://siliconsathi.onrender.com/**
 
 ## Project Structure
 
 ```text
 SiliconSathi/
-│
 ├── app.py
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
 ├── .env.example
-│
 ├── templates/
 │   └── index.html
-│
 └── static/
     ├── style.css
     └── script.js
@@ -232,19 +216,14 @@ SiliconSathi/
 
 ## Security
 
-SiliconSathi uses Supabase authentication to identify users and protect their conversations.
-
-Database access is restricted using user ownership checks and Row Level Security policies.
-
-API credentials are stored in environment variables rather than hardcoded into application source files.
+SiliconSathi uses Supabase authentication and database access controls to protect user conversations. API credentials should be stored in environment variables and must not be committed to the repository.
 
 ## Future Improvements
 
-- More Indian language support.
-- Improved multilingual voice conversations.
 - Interactive circuit diagrams.
 - Visual semiconductor concept explanations.
 - Personalised learning paths.
+- Further improvements to multilingual voice conversations.
 - Additional engineering subjects.
 
 ## Built For
