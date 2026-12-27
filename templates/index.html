@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- SiliconSathi Browser Tab Logo -->
     <link rel="icon" type="image/svg+xml"
           href="{{ url_for('static', filename='favicon.svg') }}">
 
@@ -507,7 +506,7 @@
 
             <div class="settings-content">
 
-                <!-- Learning mode -->
+                <!-- LEARNING MODE -->
 
                 <div class="setting-group">
 
@@ -550,56 +549,22 @@
                 <div class="setting-divider"></div>
 
 
-                <!-- Voice languages -->
+                <!-- AUTOMATIC LANGUAGE DETECTION -->
 
                 <div class="setting-group">
 
                     <div class="setting-label">
-                        <span class="setting-symbol">♫</span>
-                        <span>Voice learning</span>
+                        <span class="setting-symbol">文</span>
+                        <span>Language support</span>
                     </div>
 
-                    <div class="voice-language-card">
+                    <div class="language-detection-card">
 
-                        <div class="voice-language-icon">
-                            EN
-                        </div>
+                        <div class="detection-indicator">●</div>
 
                         <div>
-                            <strong>English</strong>
-                            <small>Speech recognition and audio</small>
-                        </div>
-
-                        <span class="language-check">✓</span>
-
-                    </div>
-
-
-                    <div class="voice-language-card">
-
-                        <div class="voice-language-icon tamil-icon">
-                            த
-                        </div>
-
-                        <div>
-                            <strong>Tamil</strong>
-                            <small>தமிழ் குரல் ஆதரவு</small>
-                        </div>
-
-                        <span class="language-check">✓</span>
-
-                    </div>
-
-
-                    <div class="voice-language-card">
-
-                        <div class="voice-language-icon mixed-icon">
-                            T+
-                        </div>
-
-                        <div>
-                            <strong>Tanglish</strong>
-                            <small>English + Tamil mixed speech</small>
+                            <strong>Automatic detection</strong>
+                            <small>Enabled for every question</small>
                         </div>
 
                         <span class="language-check">✓</span>
@@ -607,8 +572,9 @@
                     </div>
 
                     <p class="setting-description">
-                        Speak naturally. Your language style
-                        is detected automatically.
+                        No language selection needed.
+                        SiliconSathi identifies the language
+                        of your message automatically.
                     </p>
 
                 </div>
@@ -617,7 +583,164 @@
                 <div class="setting-divider"></div>
 
 
-                <!-- Learning tips -->
+                <!-- SUPPORTED LANGUAGES: 11 LANGUAGES -->
+
+                <div class="setting-group">
+
+                    <div class="setting-label">
+                        <span class="setting-symbol">🌐</span>
+                        <span>Supported languages (11)</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon">EN</div>
+                        <div>
+                            <strong>English</strong>
+                            <small>English responses</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon tamil-icon">த</div>
+                        <div>
+                            <strong>Tamil</strong>
+                            <small>தமிழ் பதில்கள்</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon hindi-icon">हि</div>
+                        <div>
+                            <strong>Hindi</strong>
+                            <small>हिंदी में जवाब</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon telugu-icon">తె</div>
+                        <div>
+                            <strong>Telugu</strong>
+                            <small>తెలుగులో సమాధానాలు</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon kannada-icon">ಕ</div>
+                        <div>
+                            <strong>Kannada</strong>
+                            <small>ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರಗಳು</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon malayalam-icon">മ</div>
+                        <div>
+                            <strong>Malayalam</strong>
+                            <small>മലയാളത്തിൽ മറുപടികൾ</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon">বাং</div>
+                        <div>
+                            <strong>Bengali</strong>
+                            <small>বাংলায় উত্তর</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon">ગુ</div>
+                        <div>
+                            <strong>Gujarati</strong>
+                            <small>ગુજરાતીમાં જવાબ</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon">म</div>
+                        <div>
+                            <strong>Marathi</strong>
+                            <small>मराठीत उत्तरे</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon">ਪੰ</div>
+                        <div>
+                            <strong>Punjabi</strong>
+                            <small>ਪੰਜਾਬੀ ਵਿੱਚ ਜਵਾਬ</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <div class="voice-language-card">
+                        <div class="voice-language-icon">ଓ</div>
+                        <div>
+                            <strong>Odia</strong>
+                            <small>ଓଡ଼ିଆରେ ଉତ୍ତର</small>
+                        </div>
+                        <span class="language-check">✓</span>
+                    </div>
+
+                    <p class="setting-description">
+                        Pure-language questions receive answers
+                        in that language. Mixed-language questions
+                        receive English answers.
+                    </p>
+
+                </div>
+
+
+                <div class="setting-divider"></div>
+
+
+                <!-- VOICE LEARNING -->
+
+                <div class="setting-group">
+
+                    <div class="setting-label">
+                        <span class="setting-symbol">♫</span>
+                        <span>Voice learning</span>
+                    </div>
+
+                    <div class="voice-feature">
+
+                        <span class="voice-feature-icon">🎙</span>
+
+                        <div>
+                            <strong>Voice input</strong>
+                            <small>Speak naturally in all 11 supported languages</small>
+                        </div>
+
+                    </div>
+
+                    <div class="voice-feature">
+
+                        <span class="voice-feature-icon">♫</span>
+
+                        <div>
+                            <strong>Voice output</strong>
+                            <small>Listen to answers in the response language</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="setting-divider"></div>
+
+
+                <!-- LEARNING TIP -->
 
                 <div class="tip-card">
 

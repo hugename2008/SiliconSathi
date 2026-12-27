@@ -37,8 +37,6 @@ let recordedChunks = [];
 let isRecording = false;
 let currentAudio = null;
 
-let latestVoiceStyle = "english";
-
 marked.setOptions({
     breaks: true,
     gfm: true
@@ -89,7 +87,6 @@ function setAuthMode(signup) {
 function showAuthMessage(message, error = false) {
 
     authMessage.textContent = message;
-
     authMessage.classList.toggle("error", error);
 }
 
@@ -215,7 +212,6 @@ authForm.addEventListener("submit", async event => {
             if (data.session) {
 
                 session = data.session;
-
                 await enterWorkspace();
 
             } else {
@@ -241,7 +237,6 @@ authForm.addEventListener("submit", async event => {
             if (error) throw error;
 
             session = data.session;
-
             await enterWorkspace();
         }
 
@@ -271,7 +266,6 @@ async function enterWorkspace() {
     try {
 
         await loadHistory();
-
         startFreshChat();
 
     } catch (error) {
@@ -300,7 +294,6 @@ async function logout(callSupabase = true) {
     }
 
     session = null;
-
     currentConversationId = null;
     conversationHistory = [];
 
@@ -334,11 +327,6 @@ function escapeHTML(value) {
 function renderMarkdown(text) {
 
     let source = String(text || "");
-
-    // Protect LaTeX expressions before Markdown parsing.
-    // This prevents Markdown from removing backslashes
-    // and changing mathematical subscripts.
-
     const mathBlocks = [];
 
     function protectMath(expression) {
@@ -351,7 +339,6 @@ function renderMarkdown(text) {
         return placeholder;
     }
 
-    // Protect display equations: \[ ... \]
     source = source.replace(
         /\\\[([\s\S]*?)\\\]/g,
         (match, equation) => protectMath(
@@ -359,7 +346,6 @@ function renderMarkdown(text) {
         )
     );
 
-    // Protect display equations: $$ ... $$
     source = source.replace(
         /\$\$([\s\S]*?)\$\$/g,
         (match, equation) => protectMath(
@@ -367,7 +353,6 @@ function renderMarkdown(text) {
         )
     );
 
-    // Protect inline equations: \( ... \)
     source = source.replace(
         /\\\(([\s\S]*?)\\\)/g,
         (match, equation) => protectMath(
@@ -375,18 +360,13 @@ function renderMarkdown(text) {
         )
     );
 
-    // Protect inline equations: $ ... $
     source = source.replace(
         /(^|[^$])\$([^$\n]+)\$(?!\$)/g,
         (match, before, equation) =>
             before + protectMath(`\\(${equation}\\)`)
     );
 
-    // Convert Markdown to HTML.
     let html = marked.parse(source);
-
-    // Restore protected equations as escaped text.
-    // MathJax will process them after insertion.
 
     mathBlocks.forEach((equation, index) => {
 
@@ -412,20 +392,15 @@ async function typesetMath(element) {
     ) {
 
         try {
-
             await window.MathJax.typesetPromise([element]);
-
         } catch (error) {
-
             console.error("MathJax rendering error:", error);
-
         }
     }
 }
 
 
 function scrollToBottom() {
-
     messages.scrollTop = messages.scrollHeight;
 }
 
@@ -444,7 +419,7 @@ function removeWelcomeScreen() {
 // DISPLAY MESSAGES
 // --------------------------------------------------
 
-function addMessage(text, sender, voiceStyle = "english") {
+function addMessage(text, sender, responseLanguage = "english") {
 
     removeWelcomeScreen();
 
@@ -459,23 +434,16 @@ function addMessage(text, sender, voiceStyle = "english") {
     content.className = "message-content";
 
     if (sender === "user") {
-
         content.textContent = text;
-
     } else {
-
         content.innerHTML = renderMarkdown(text);
-
     }
 
     message.appendChild(content);
 
-    // Listen button for assistant messages
-
     if (sender === "assistant") {
 
         const actions = document.createElement("div");
-
         actions.className = "message-actions";
 
         const speakButton = document.createElement("button");
@@ -489,13 +457,12 @@ function addMessage(text, sender, voiceStyle = "english") {
             speakText(
                 text,
                 speakButton,
-                voiceStyle
+                responseLanguage
             );
 
         });
 
         actions.appendChild(speakButton);
-
         message.appendChild(actions);
     }
 
@@ -519,7 +486,6 @@ function showTyping() {
 
     typing.className = "typing-indicator";
     typing.id = "typing-indicator";
-
     typing.textContent = "SiliconSathi is thinking...";
 
     messages.appendChild(typing);
@@ -542,7 +508,7 @@ function removeTyping() {
 // SEND MESSAGE
 // --------------------------------------------------
 
-async function sendMessage(message, voiceStyle = null) {
+async function sendMessage(message, responseLanguage = null) {
 
     message = message.trim();
 
@@ -582,7 +548,9 @@ async function sendMessage(message, voiceStyle = null) {
 
                 conversation_id: currentConversationId,
 
-                voice_style: voiceStyle || latestVoiceStyle
+                // Typed messages are classified by the backend.
+                // Voice messages pass their detected language.
+                response_language: responseLanguage
 
             })
 
@@ -612,14 +580,22 @@ async function sendMessage(message, voiceStyle = null) {
             }
         );
 
+        const answerLanguage =
+            data.response_language ||
+            data.voice_style ||
+            "english";
+
         addMessage(
             answer,
             "assistant",
-            data.voice_style || voiceStyle || latestVoiceStyle
+            answerLanguage
         );
 
         voiceStatus.textContent =
-            "Learning mode: " + data.mode;
+            "Learning mode: " + data.mode +
+            " · Response language: " +
+            answerLanguage.charAt(0).toUpperCase() +
+            answerLanguage.slice(1);
 
         await loadHistory();
 
@@ -637,7 +613,6 @@ async function sendMessage(message, voiceStyle = null) {
     } finally {
 
         sendButton.disabled = false;
-
         userInput.focus();
     }
 }
@@ -661,7 +636,6 @@ userInput.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
 
         event.preventDefault();
-
         chatForm.requestSubmit();
     }
 
@@ -715,7 +689,7 @@ function startFreshChat() {
 
                     <span class="prompt-icon cyan-bg">⌁</span>
 
-                    <span>
+                    <span class="prompt-text">
                         <strong>Understand MOSFETs</strong>
                         <small>Start with the fundamentals</small>
                     </span>
@@ -729,7 +703,7 @@ function startFreshChat() {
 
                     <span class="prompt-icon purple-bg">◇</span>
 
-                    <span>
+                    <span class="prompt-text">
                         <strong>Compare NMOS &amp; PMOS</strong>
                         <small>Explore their differences</small>
                     </span>
@@ -743,7 +717,7 @@ function startFreshChat() {
 
                     <span class="prompt-icon green-bg">⌘</span>
 
-                    <span>
+                    <span class="prompt-text">
                         <strong>Learn CMOS logic</strong>
                         <small>Explore digital circuits</small>
                     </span>
@@ -757,7 +731,7 @@ function startFreshChat() {
 
                     <span class="prompt-icon yellow-bg">◎</span>
 
-                    <span>
+                    <span class="prompt-text">
                         <strong>Practice interviews</strong>
                         <small>Test your understanding</small>
                     </span>
@@ -773,7 +747,6 @@ function startFreshChat() {
     `;
 
     voiceStatus.textContent = "";
-
     userInput.value = "";
 
     attachPromptEvents();
@@ -850,7 +823,6 @@ async function loadHistory() {
 
         open.className = "history-open";
         open.type = "button";
-
         open.textContent = item.title || "New conversation";
         open.title = open.textContent;
 
@@ -862,7 +834,6 @@ async function loadHistory() {
 
         del.className = "history-delete";
         del.type = "button";
-
         del.textContent = "×";
         del.title = "Delete conversation";
 
@@ -917,7 +888,6 @@ async function openConversation(id) {
         );
 
         currentConversationId = id;
-
         conversationHistory = [];
 
         messages.innerHTML = "";
@@ -1023,13 +993,11 @@ async function startRecording() {
         isRecording = true;
 
         micButton.classList.add("recording");
-
         micButton.textContent = "■";
-
         micButton.title = "Stop recording";
 
         voiceStatus.textContent =
-            "● Listening... Speak in English, Tamil, or a mixture of both.";
+            "● Listening... Speak in any of the 11 supported languages.";
 
     } catch (error) {
 
@@ -1052,9 +1020,7 @@ function stopRecording() {
         mediaRecorder.stop();
 
         micButton.classList.remove("recording");
-
         micButton.textContent = "🎙";
-
         micButton.title = "Start voice input";
 
         voiceStatus.textContent = "Processing your speech...";
@@ -1083,7 +1049,6 @@ async function transcribeAudio(blob) {
         const response = await fetch("/speech-to-text", {
 
             method: "POST",
-
             body: form
 
         });
@@ -1105,7 +1070,10 @@ async function transcribeAudio(blob) {
             throw new Error("No speech was detected.");
         }
 
-        latestVoiceStyle = data.voice_style || "english";
+        const detectedLanguage =
+            data.response_language ||
+            data.voice_style ||
+            "english";
 
         userInput.value = transcript;
 
@@ -1115,11 +1083,12 @@ async function transcribeAudio(blob) {
             Math.min(userInput.scrollHeight, 140) + "px";
 
         voiceStatus.textContent =
-            "Speech recognised. Sending your question...";
+            "Speech recognised. Detected response language: " +
+            detectedLanguage + ". Sending your question...";
 
         await sendMessage(
             transcript,
-            latestVoiceStyle
+            detectedLanguage
         );
 
     } catch (error) {
@@ -1138,14 +1107,13 @@ async function transcribeAudio(blob) {
 // TEXT TO SPEECH
 // --------------------------------------------------
 
-async function speakText(text, button, voiceStyle = "english") {
+async function speakText(text, button, responseLanguage = "english") {
 
     try {
 
         if (currentAudio) {
 
             currentAudio.pause();
-
             currentAudio = null;
 
         }
@@ -1163,7 +1131,7 @@ async function speakText(text, button, voiceStyle = "english") {
             body: JSON.stringify({
 
                 text,
-                voice_style: voiceStyle
+                response_language: responseLanguage
 
             })
 
@@ -1192,7 +1160,6 @@ async function speakText(text, button, voiceStyle = "english") {
         currentAudio.onended = () => {
 
             button.textContent = "♫ Listen";
-
             currentAudio = null;
 
         };
@@ -1302,13 +1269,9 @@ async function initialize() {
     );
 
     if (session) {
-
         await enterWorkspace();
-
     } else {
-
         showLogin();
-
     }
 
 }

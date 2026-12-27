@@ -1273,6 +1273,104 @@ button:disabled {
 
 
 /* =========================================
+   MULTILINGUAL LANGUAGE SETTINGS
+========================================= */
+
+.language-detection-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 9px;
+    border: 1px solid rgba(86, 214, 161, 0.2);
+    border-radius: 9px;
+    background: rgba(86, 214, 161, 0.06);
+}
+
+.detection-indicator {
+    color: var(--green);
+    font-size: 10px;
+    text-shadow: 0 0 8px rgba(86, 214, 161, 0.5);
+}
+
+.language-detection-card div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.language-detection-card strong {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.language-detection-card small {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+}
+
+.hindi-icon {
+    color: #ffb36b;
+    background: rgba(255, 179, 107, 0.13);
+}
+
+.telugu-icon {
+    color: #65c8ff;
+    background: rgba(101, 200, 255, 0.13);
+}
+
+.kannada-icon {
+    color: #e7c77a;
+    background: rgba(231, 199, 122, 0.13);
+}
+
+.malayalam-icon {
+    color: #66dba9;
+    background: rgba(86, 214, 161, 0.13);
+}
+
+.voice-feature {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(17, 30, 48, 0.65);
+}
+
+.voice-feature-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: rgba(53, 213, 232, 0.12);
+    font-size: 15px;
+}
+
+.voice-feature div {
+    flex: 1;
+    min-width: 0;
+}
+
+.voice-feature strong {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.voice-feature small {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
    SCROLLBARS
 ========================================= */
 

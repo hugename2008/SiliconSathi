@@ -25,12 +25,61 @@ TTS_MODEL = "bulbul:v4-flash"
 ENGLISH_SPEAKER = "shubh_en_narration"
 TAMIL_SPEAKER = "gokul_ta_narration"
 
+# All 11 supported languages
+SUPPORTED_LANGUAGES = {
+    "english": {
+        "name": "English",
+        "code": "en-IN"
+    },
+    "tamil": {
+        "name": "Tamil",
+        "code": "ta-IN"
+    },
+    "hindi": {
+        "name": "Hindi",
+        "code": "hi-IN"
+    },
+    "telugu": {
+        "name": "Telugu",
+        "code": "te-IN"
+    },
+    "kannada": {
+        "name": "Kannada",
+        "code": "kn-IN"
+    },
+    "malayalam": {
+        "name": "Malayalam",
+        "code": "ml-IN"
+    },
+    "bengali": {
+        "name": "Bengali",
+        "code": "bn-IN"
+    },
+    "gujarati": {
+        "name": "Gujarati",
+        "code": "gu-IN"
+    },
+    "marathi": {
+        "name": "Marathi",
+        "code": "mr-IN"
+    },
+    "punjabi": {
+        "name": "Punjabi",
+        "code": "pa-IN"
+    },
+    "odia": {
+        "name": "Odia",
+        "code": "od-IN"
+    }
+}
+
 
 # --------------------------------------------------
 # CLIENTS
 # --------------------------------------------------
 
 def get_client():
+
     if not API_KEY:
         raise RuntimeError("SARVAM_API_KEY is missing.")
 
@@ -38,6 +87,7 @@ def get_client():
 
 
 def get_supabase():
+
     if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
         raise RuntimeError("Supabase server configuration is missing.")
 
@@ -52,6 +102,7 @@ def get_supabase():
 # --------------------------------------------------
 
 def require_auth(fn):
+
     @wraps(fn)
     def wrapper(*args, **kwargs):
 
@@ -70,6 +121,7 @@ def require_auth(fn):
             }), 401
 
         try:
+
             auth_client = create_client(
                 SUPABASE_URL,
                 SUPABASE_ANON_KEY
@@ -87,6 +139,7 @@ def require_auth(fn):
             g.user_email = getattr(user, "email", "") or ""
 
         except Exception as error:
+
             print("Authentication error:", error)
 
             return jsonify({
@@ -143,54 +196,215 @@ Do not reveal answers before the student attempts them.
     "bilingual": """
 You are in BILINGUAL MODE.
 
-Explain VLSI and electronics using English and Tamil.
+Explain concepts clearly and provide useful comparisons
+or translations when the student explicitly requests them.
 
-Explain technical terms in English, give simple Tamil
-explanations, maintain technical accuracy, and use examples.
+The automatic response-language instruction has priority.
 """
 }
 
 
 # --------------------------------------------------
-# LANGUAGE DETECTION
+# AUTOMATIC LANGUAGE DETECTION
 # --------------------------------------------------
 
-def detect_voice_style(client, text, language_code=None):
+def fallback_language(text, language_code=None):
 
-    tamil_chars = len(re.findall(r"[\u0B80-\u0BFF]", text))
-    latin_chars = len(re.findall(r"[a-zA-Z]", text))
+    """
+    Used only if the AI language classifier fails.
+    """
 
-    if tamil_chars == 0:
-        if language_code and language_code.startswith("ta"):
-            return "mixed"
+    code = (language_code or "").lower()
 
-        return "english"
+    code_map = {
+        "en": "english",
+        "ta": "tamil",
+        "hi": "hindi",
+        "te": "telugu",
+        "kn": "kannada",
+        "ml": "malayalam",
+        "bn": "bengali",
+        "gu": "gujarati",
+        "mr": "marathi",
+        "pa": "punjabi",
+        "od": "odia"
+    }
+
+    for prefix, language in code_map.items():
+
+        if code.startswith(prefix):
+            return language
+
+    script_ranges = {
+
+        "tamil": r"[\u0B80-\u0BFF]",
+        "hindi": r"[\u0900-\u097F]",
+        "telugu": r"[\u0C00-\u0C7F]",
+        "kannada": r"[\u0C80-\u0CFF]",
+        "malayalam": r"[\u0D00-\u0D7F]",
+        "bengali": r"[\u0980-\u09FF]",
+        "gujarati": r"[\u0A80-\u0AFF]",
+        "punjabi": r"[\u0A00-\u0A7F]",
+        "odia": r"[\u0B00-\u0B7F]"
+    }
+
+    counts = {}
+
+    for language, pattern in script_ranges.items():
+
+        counts[language] = len(
+            re.findall(pattern, text)
+        )
+
+    if counts and max(counts.values()) > 0:
+
+        return max(
+            counts,
+            key=counts.get
+        )
+
+    return "english"
+
+
+def detect_response_language(client, text, language_code=None):
+
+    """
+    Detects the language of the student's message.
+
+    Pure supported language:
+        Respond in that language.
+
+    Mixed Indian language + English:
+        Respond in English.
+
+    English:
+        Respond in English.
+
+    Technical English words inside a native-language
+    sentence do not automatically make it mixed.
+    """
 
     classifier_prompt = """
-Classify the student's speech style.
+You are SiliconSathi's multilingual language detector.
 
-Return exactly one word:
-english, tamil, or mixed.
+Identify the MAIN LANGUAGE AND SPEECH STYLE of the
+student's latest message.
 
-english = entirely English.
+SUPPORTED OUTPUT LABELS:
 
-tamil = mainly Tamil sentence structure.
-Occasional technical English terms are okay.
+english
+tamil
+hindi
+telugu
+kannada
+malayalam
+bengali
+gujarati
+marathi
+punjabi
+odia
+mixed
 
-mixed = naturally combines Tamil and English,
-including Tamil grammar with English phrases.
+CLASSIFICATION RULES:
 
+1. If the message is entirely English, return english.
+
+2. If the message is primarily Tamil, return tamil.
+
+3. If the message is primarily Hindi, return hindi.
+
+4. If the message is primarily Telugu, return telugu.
+
+5. If the message is primarily Kannada, return kannada.
+
+6. If the message is primarily Malayalam, return malayalam.
+
+7. If the message is primarily Bengali, return bengali.
+
+8. If the message is primarily Gujarati, return gujarati.
+
+9. If the message is primarily Marathi, return marathi.
+
+10. If the message is primarily Punjabi, return punjabi.
+
+11. If the message is primarily Odia, return odia.
+
+12. If the student naturally mixes English sentences or
+phrases with an Indian language, return mixed.
+
+13. Mixed-language examples include:
+Tanglish, Hinglish, English + Telugu,
+English + Kannada, English + Malayalam,
+and other combinations of supported languages.
+
+14. Do NOT classify a sentence as mixed merely because
+it contains technical English words such as:
+MOSFET, CMOS, VLSI, transistor, voltage,
+threshold voltage or drain current.
+
+15. Native-language grammar with technical English
+terms should remain classified as that native language.
+
+16. Romanized Indian-language words must be recognized.
 Do not classify by script alone.
 
-Example:
-"MOSFET-la gate voltage increase panna
-drain current epdi change aagum?"
-is mixed.
+17. When a message genuinely combines languages,
+return mixed.
 
-Return ONLY english, tamil, or mixed.
+EXAMPLES:
+
+"MOSFET எப்படி வேலை செய்கிறது?"
+=> tamil
+
+"Explain how a MOSFET works."
+=> english
+
+"MOSFET-la gate voltage increase panna drain current
+epdi change aagum?"
+=> mixed
+
+"MOSFET कैसे काम करता है?"
+=> hindi
+
+"मुझे CMOS समझाइए"
+=> hindi
+
+"CMOS అంటే ఏమిటి?"
+=> telugu
+
+"CMOS ಎಂದರೇನು?"
+=> kannada
+
+"CMOS എന്താണ്?"
+=> malayalam
+
+"আপনি কেমন আছেন?"
+=> bengali
+
+"તમે કેમ છો?"
+=> gujarati
+
+"तुम्ही कसे आहात?"
+=> marathi
+
+"ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?"
+=> punjabi
+
+"ଆପଣ କେମିତି ଅଛନ୍ତି?"
+=> odia
+
+"நாளைக்கு interview இருக்கு, help me prepare"
+=> mixed
+
+Return ONLY one label from:
+english, tamil, hindi, telugu, kannada, malayalam,
+bengali, gujarati, marathi, punjabi, odia, mixed
+
+Do not explain your choice.
 """
 
     try:
+
         result = client.chat.completions_v2(
             model=MODEL,
             messages=[
@@ -205,69 +419,180 @@ Return ONLY english, tamil, or mixed.
             ]
         )
 
-        detected = result.choices[0].message.content.strip().lower()
+        detected = (
+            result.choices[0].message.content
+            .strip()
+            .lower()
+        )
 
         match = re.search(
-            r"\b(english|tamil|mixed)\b",
+            r"\b(english|tamil|hindi|telugu|kannada|malayalam|bengali|gujarati|marathi|punjabi|odia|mixed)\b",
             detected
         )
 
         if match:
-            return match.group(1)
+
+            language = match.group(1)
+
+            # Mixed-language input receives English answers.
+            if language == "mixed":
+                return "english"
+
+            return language
 
     except Exception as error:
-        print("Voice language classification error:", error)
 
-    if tamil_chars > 0 and latin_chars > 0:
-        return "mixed"
+        print("Language classification error:", error)
 
-    if language_code and language_code.startswith("ta"):
-        return "tamil"
-
-    return "tamil"
+    return fallback_language(
+        text,
+        language_code
+    )
 
 
-def get_voice_instructions(style):
+# --------------------------------------------------
+# LANGUAGE RESPONSE INSTRUCTIONS
+# --------------------------------------------------
 
-    if style == "tamil":
-        return """
-The student spoke entirely in Tamil.
+def get_language_instructions(language):
 
-Respond in Tamil script.
+    instructions = {
 
-Keep technical terms such as MOSFET, threshold voltage,
-drain current and VLSI in English where appropriate.
+        "english": """
+Respond entirely in clear, natural Indian English.
 
-Explain naturally in Tamil.
+Use English for explanations and preserve correct
+VLSI and semiconductor terminology.
+""",
+
+        "tamil": """
+Respond entirely in natural Tamil.
+
+Use Tamil script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English.
+
+Explain the meaning of technical terms naturally
+in Tamil when helpful.
+
+Do not translate technical names unnecessarily.
+""",
+
+        "hindi": """
+Respond entirely in natural Hindi.
+
+Use Devanagari script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Hindi.
+""",
+
+        "telugu": """
+Respond entirely in natural Telugu.
+
+Use Telugu script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Telugu.
+""",
+
+        "kannada": """
+Respond entirely in natural Kannada.
+
+Use Kannada script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Kannada.
+""",
+
+        "malayalam": """
+Respond entirely in natural Malayalam.
+
+Use Malayalam script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Malayalam.
+""",
+
+        "bengali": """
+Respond entirely in natural Bengali.
+
+Use Bengali script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Bengali.
+""",
+
+        "gujarati": """
+Respond entirely in natural Gujarati.
+
+Use Gujarati script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Gujarati.
+""",
+
+        "marathi": """
+Respond entirely in natural Marathi.
+
+Use Devanagari script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Marathi.
+""",
+
+        "punjabi": """
+Respond entirely in natural Punjabi.
+
+Use Gurmukhi script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Punjabi.
+""",
+
+        "odia": """
+Respond entirely in natural Odia.
+
+Use Odia script for the explanation.
+
+Keep established technical terms such as MOSFET,
+CMOS, VLSI, threshold voltage, drain current,
+gate voltage and transistor in English where appropriate.
+
+Explain technical concepts clearly in Odia.
 """
+    }
 
-    if style == "mixed":
-        return """
-The student spoke in mixed Tamil and English.
-
-Respond naturally in Tanglish:
-Tamil words using English letters, with English words
-and technical terms preserved.
-
-Use natural Tamil conversational grammar.
-
-Do not switch entirely to Tamil script or entirely
-to English.
-
-Do not provide separate translations.
-"""
-
-    if style == "english":
-        return """
-The student spoke in English.
-
-Respond in clear, natural Indian English.
-
-Preserve correct technical terminology and do not
-unnecessarily switch to Tamil.
-"""
-
-    return ""
+    return instructions.get(
+        language,
+        instructions["english"]
+    )
 
 
 # --------------------------------------------------
@@ -305,7 +630,6 @@ def get_effective_mode(client, requested_mode, question, history):
 
         "bilingual": [
             r"\bbilingual\b",
-            r"\btamil\b",
             r"\btranslate to tamil\b",
             r"\btamil and english\b",
             r"tamil\s*\+\s*english"
@@ -314,7 +638,10 @@ def get_effective_mode(client, requested_mode, question, history):
 
     for mode, patterns in rules.items():
 
-        if any(re.search(pattern, text) for pattern in patterns):
+        if any(
+            re.search(pattern, text)
+            for pattern in patterns
+        ):
             return mode
 
     prompt = """
@@ -325,7 +652,7 @@ Choose the best mode for the LATEST student message.
 study: concept explanations and technical doubts.
 interview: interview preparation and practice.
 quiz: quizzes, tests and practice questions.
-bilingual: Tamil and English explanations.
+bilingual: explicit requests for bilingual explanations.
 
 Use history only for context.
 
@@ -346,19 +673,33 @@ study, interview, quiz, or bilingual.
     ]
 
     try:
+
         result = client.chat.completions_v2(
             model=MODEL,
             messages=messages
         )
 
-        detected = result.choices[0].message.content.strip().lower()
+        detected = (
+            result.choices[0].message.content
+            .strip()
+            .lower()
+        )
 
-        for mode in ["interview", "quiz", "bilingual", "study"]:
+        for mode in [
+            "interview",
+            "quiz",
+            "bilingual",
+            "study"
+        ]:
 
-            if re.search(r"\b" + mode + r"\b", detected):
+            if re.search(
+                r"\b" + mode + r"\b",
+                detected
+            ):
                 return mode
 
     except Exception as error:
+
         print("Mode detection error:", error)
 
     return "study"
@@ -368,7 +709,7 @@ study, interview, quiz, or bilingual.
 # SYSTEM PROMPT
 # --------------------------------------------------
 
-def build_system_prompt(mode, voice_style=None):
+def build_system_prompt(mode, response_language="english"):
 
     general = """
 You are SiliconSathi, an AI tutor specializing in
@@ -401,13 +742,26 @@ Do not invent equations or technical facts.
 
 Treat follow-up questions as part of the conversation.
 
-Do not mention internal mode detection.
+Do not mention internal language or mode detection.
+
+IMPORTANT LANGUAGE RULE:
+
+Follow the response-language instruction at the end
+of this system prompt.
+
+The student's input language determines the response
+language automatically.
+
+Do not switch languages unnecessarily.
+
+Technical terms may remain in English.
 """
 
     prompt = general + "\n\n" + MODES[mode]
 
-    if voice_style:
-        prompt += "\n\n" + get_voice_instructions(voice_style)
+    prompt += "\n\n" + get_language_instructions(
+        response_language
+    )
 
     return prompt
 
@@ -483,7 +837,9 @@ def conversations():
 
     data = request.get_json(silent=True) or {}
 
-    title = (data.get("title") or "New conversation").strip()[:100]
+    title = (
+        data.get("title") or "New conversation"
+    ).strip()[:100]
 
     result = (
         db.table("conversations")
@@ -495,6 +851,7 @@ def conversations():
     )
 
     if not result.data:
+
         return jsonify({
             "error": "Could not create a conversation."
         }), 500
@@ -508,7 +865,10 @@ def conversations():
 # OPEN OR DELETE A CONVERSATION
 # --------------------------------------------------
 
-@app.route("/api/conversations/<conversation_id>", methods=["GET", "DELETE"])
+@app.route(
+    "/api/conversations/<conversation_id>",
+    methods=["GET", "DELETE"]
+)
 @require_auth
 def conversation_detail(conversation_id):
 
@@ -521,6 +881,7 @@ def conversation_detail(conversation_id):
     )
 
     if not conversation:
+
         return jsonify({
             "error": "Conversation not found."
         }), 404
@@ -565,34 +926,52 @@ def chat():
     try:
 
         if not API_KEY:
+
             return jsonify({
                 "error": "SARVAM_API_KEY is missing."
             }), 500
 
         data = request.get_json(silent=True) or {}
 
-        question = (data.get("message") or "").strip()
-        requested_mode = (data.get("mode") or "auto").strip().lower()
-        voice_style = data.get("voice_style")
+        question = (
+            data.get("message") or ""
+        ).strip()
+
+        requested_mode = (
+            data.get("mode") or "auto"
+        ).strip().lower()
+
+        # Voice input may already have been classified.
+        response_language = (
+            data.get("response_language")
+            or data.get("voice_style")
+        )
+
         conversation_id = data.get("conversation_id")
 
         if not question:
+
             return jsonify({
                 "error": "Please enter a question."
             }), 400
 
         if len(question) > 6000:
+
             return jsonify({
                 "error": "Please keep each message under 6,000 characters."
             }), 400
 
         if requested_mode not in [
-            "auto", "study", "interview", "quiz", "bilingual"
+            "auto",
+            "study",
+            "interview",
+            "quiz",
+            "bilingual"
         ]:
             requested_mode = "auto"
 
-        if voice_style not in ["english", "tamil", "mixed"]:
-            voice_style = None
+        if response_language not in SUPPORTED_LANGUAGES:
+            response_language = None
 
         db = get_supabase()
 
@@ -608,6 +987,7 @@ def chat():
             )
 
             if not conversation:
+
                 return jsonify({
                     "error": "Conversation not found. Please start a new chat."
                 }), 404
@@ -623,15 +1003,26 @@ def chat():
 
             for item in (prior.data or [])[-20:]:
 
-                if item.get("role") in ["user", "assistant"] and item.get("content"):
+                if (
+                    item.get("role") in ["user", "assistant"]
+                    and item.get("content")
+                ):
 
                     history.append({
                         "role": item["role"],
                         "content": item["content"][:6000]
                     })
 
-        # Generate the answer before saving the new conversation/messages.
         client = get_client()
+
+        # Detect language for typed messages.
+        # Voice messages can reuse their STT classification.
+        if not response_language:
+
+            response_language = detect_response_language(
+                client,
+                question
+            )
 
         effective_mode = get_effective_mode(
             client,
@@ -643,7 +1034,10 @@ def chat():
         messages_for_ai = [
             {
                 "role": "system",
-                "content": build_system_prompt(effective_mode, voice_style)
+                "content": build_system_prompt(
+                    effective_mode,
+                    response_language
+                )
             }
         ]
 
@@ -662,6 +1056,7 @@ def chat():
         answer = response.choices[0].message.content
 
         if not answer:
+
             return jsonify({
                 "error": "I couldn't generate an answer. Please try again."
             }), 502
@@ -679,6 +1074,7 @@ def chat():
             )
 
             if not created.data:
+
                 return jsonify({
                     "error": "Could not save your conversation."
                 }), 500
@@ -714,7 +1110,8 @@ def chat():
             "response": answer,
             "mode": effective_mode,
             "requested_mode": requested_mode,
-            "voice_style": voice_style,
+            "response_language": response_language,
+            "voice_style": response_language,
             "conversation_id": conversation_id
         })
 
@@ -737,11 +1134,13 @@ def speech_to_text():
     try:
 
         if not API_KEY:
+
             return jsonify({
                 "error": "Sarvam API key is missing."
             }), 500
 
         if "audio" not in request.files:
+
             return jsonify({
                 "error": "No audio recording was received."
             }), 400
@@ -749,6 +1148,7 @@ def speech_to_text():
         audio = request.files["audio"]
 
         if not audio.filename:
+
             return jsonify({
                 "error": "The audio recording is empty."
             }), 400
@@ -780,11 +1180,12 @@ def speech_to_text():
         language_code = result.language_code
 
         if not transcript:
+
             return jsonify({
                 "error": "I couldn't recognize the speech. Please try again."
             }), 400
 
-        voice_style = detect_voice_style(
+        response_language = detect_response_language(
             client,
             transcript,
             language_code
@@ -793,7 +1194,8 @@ def speech_to_text():
         return jsonify({
             "transcript": transcript,
             "language_code": language_code,
-            "voice_style": voice_style
+            "response_language": response_language,
+            "voice_style": response_language
         })
 
     except Exception as error:
@@ -815,30 +1217,44 @@ def text_to_speech():
     try:
 
         if not API_KEY:
+
             return jsonify({
                 "error": "Sarvam API key is missing."
             }), 500
 
         data = request.get_json(silent=True) or {}
 
-        text = (data.get("text") or "").strip()
-        voice_style = data.get("voice_style", "english")
+        text = (
+            data.get("text") or ""
+        ).strip()
+
+        response_language = (
+            data.get("response_language")
+            or data.get("voice_style")
+            or "english"
+        )
 
         if not text:
+
             return jsonify({
                 "error": "There is no text to speak."
             }), 400
 
         text = text[:2500]
 
-        if voice_style not in ["english", "tamil", "mixed"]:
-            voice_style = "english"
+        if response_language not in SUPPORTED_LANGUAGES:
+            response_language = "english"
 
-        if voice_style in ["tamil", "mixed"]:
-            language_code = "ta-IN"
+        language_code = SUPPORTED_LANGUAGES[
+            response_language
+        ]["code"]
+
+        # Keep the existing Tamil voice.
+        # Other languages use the existing English persona.
+        # Actual voice support must be verified by testing.
+        if response_language == "tamil":
             speaker = TAMIL_SPEAKER
         else:
-            language_code = "en-IN"
             speaker = ENGLISH_SPEAKER
 
         result = get_client().text_to_speech.convert(
@@ -851,6 +1267,7 @@ def text_to_speech():
         )
 
         if not result.audios:
+
             return jsonify({
                 "error": "Speech generation returned no audio."
             }), 500
@@ -858,7 +1275,8 @@ def text_to_speech():
         return jsonify({
             "audio": result.audios[0],
             "format": "mp3",
-            "voice_style": voice_style
+            "response_language": response_language,
+            "voice_style": response_language
         })
 
     except Exception as error:
@@ -887,4 +1305,5 @@ def file_too_large(error):
 # --------------------------------------------------
 
 if __name__ == "__main__":
+
     app.run(debug=True)
