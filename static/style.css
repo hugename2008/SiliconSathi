@@ -1672,3 +1672,31 @@ button:disabled {
     }
 
 }
+
+
+/* Interactive Visual Lab navigation link */
+.topic-links .visual-lab-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(53, 213, 232, 0.18);
+    border-radius: 8px;
+    background: rgba(53, 213, 232, 0.05);
+    color: #9ba9bc;
+    padding: 11px;
+    text-align: left;
+    text-decoration: none;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.topic-links .visual-lab-link:hover {
+    color: var(--cyan);
+    background: rgba(53, 213, 232, 0.1);
+    border-color: rgba(53, 213, 232, 0.4);
+}
+
+.topic-links .visual-lab-link span {
+    font-size: 17px;
+}
