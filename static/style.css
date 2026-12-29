@@ -2566,3 +2566,13 @@ body :is(.history-item,.history-open,.history-item button,.history-item a) :is(s
 body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"],.settings-panel .voice-language-card,.settings-panel .language-detection-card,.settings-panel .tip-card,.topic-links .visual-lab-link) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,th,td,figcaption){color:#4F46E5!important}
 body :is(.history-item,.history-open,.history-item button,.history-item a,.history-list .history-item,.history-list button,.history-item span,.history-item small,.history-item strong){color:#FFFFFF!important}
 body :is(.history-item,.history-open,.history-item button,.history-item a){background:transparent!important}
+
+
+/* Final contrast correction for prompt hover + voice learning surfaces */
+.prompt-card:hover,.prompt-card:focus-visible,.prompt-card:active{background:#F3EEFF!important;color:#352447!important;border-color:#6366F1!important}
+.prompt-card:hover *,.prompt-card:focus-visible *,.prompt-card:active *{color:#352447!important}
+.settings-panel .voice-feature,.settings-panel .voice-language-card,.settings-panel .language-detection-card,.settings-panel .tip-card{color:#352447!important}
+.settings-panel .voice-feature *,.settings-panel .voice-language-card *,.settings-panel .language-detection-card *,.settings-panel .tip-card *{color:#352447!important}
+.settings-panel .voice-feature-icon,.settings-panel .voice-language-icon,.settings-panel .language-check,.settings-panel .tip-icon{color:#4F46E5!important}
+.settings-panel .voice-feature:hover,.settings-panel .voice-language-card:hover,.settings-panel .language-detection-card:hover,.settings-panel .tip-card:hover,.settings-panel .voice-feature:focus-within,.settings-panel .voice-language-card:focus-within{background:#E9DDF5!important;color:#352447!important}
+.settings-panel .voice-feature:hover *,.settings-panel .voice-language-card:hover *,.settings-panel .language-detection-card:hover *,.settings-panel .tip-card:hover *,.settings-panel .voice-feature:focus-within *,.settings-panel .voice-language-card:focus-within *{color:#352447!important}
