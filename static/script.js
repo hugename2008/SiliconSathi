@@ -667,6 +667,25 @@ function startFreshChat() {
 
             <div class="welcome-icon">✦</div>
 
+            <div class="chip-stage" aria-hidden="true">
+                <div class="chip-orbit chip-orbit-one"></div>
+                <div class="chip-orbit chip-orbit-two"></div>
+                <div class="chip-core">
+                    <div class="chip-top">
+                        <span class="chip-mark">Si</span>
+                        <span class="chip-label">SILICON</span>
+                    </div>
+                    <div class="chip-pins chip-pins-top"></div>
+                    <div class="chip-pins chip-pins-bottom"></div>
+                    <div class="chip-pins chip-pins-left"></div>
+                    <div class="chip-pins chip-pins-right"></div>
+                    <div class="chip-glow"></div>
+                </div>
+                <span class="chip-node chip-node-one"></span>
+                <span class="chip-node chip-node-two"></span>
+                <span class="chip-node chip-node-three"></span>
+            </div>
+
             <p class="welcome-eyebrow">
                 WELCOME TO SILICONSATHI
             </p>
