@@ -2520,3 +2520,23 @@ input[type=checkbox],input[type=radio] { width:18px; height:18px; accent-color:#
 @media(max-width:900px) {
  .app-shell { grid-template-columns:220px minmax(0,1fr) !important; }
 }
+
+
+/* ===== Text contrast rule: white on non-lavender surfaces ===== */
+:root { --ss-text-on-dark:#FFFFFF; --ss-text-on-lavender:#27213A; }
+body { color:var(--ss-text-on-dark) !important; }
+body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span) {
+  color:var(--ss-text-on-dark);
+}
+/* Keep interactive text readable on dark / non-lavender surfaces. */
+body :is(button,input,select,textarea,option) { color:var(--ss-text-on-dark); }
+body :is(input,select,textarea) { caret-color:#FFFFFF; }
+body :is(a,button):hover { color:#FFFFFF; }
+/* Lavender cards/surfaces intentionally retain dark, readable typography. */
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) {
+  color:var(--ss-text-on-lavender) !important;
+}
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"])
+ :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption) {
+  color:var(--ss-text-on-lavender) !important;
+}
