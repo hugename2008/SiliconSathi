@@ -2540,3 +2540,10 @@ body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-sur
  :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption) {
   color:var(--ss-text-on-lavender) !important;
 }
+
+
+/* Final text rule: white typography on every non-lavender surface. */
+body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span,button,option) { color:#FFFFFF !important; }
+body :is(input,select,textarea) { color:#FFFFFF !important; caret-color:#FFFFFF !important; }
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption,button) { color:#27213A !important; }
