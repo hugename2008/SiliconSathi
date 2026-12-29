@@ -1176,6 +1176,7 @@ def visual_lab_explain():
 # --------------------------------------------------
 
 @app.route("/speech-to-text", methods=["POST"])
+@require_auth
 def speech_to_text():
 
     try:
@@ -1259,6 +1260,7 @@ def speech_to_text():
 # --------------------------------------------------
 
 @app.route("/text-to-speech", methods=["POST"])
+@require_auth
 def text_to_speech():
 
     try:
