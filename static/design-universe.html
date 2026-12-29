@@ -291,6 +291,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  const header=document.querySelector('header.top');if(header)header.remove();
 });
 </script>
+
+<style id="ss-violet-sidebar-dashboard-brand">
+/* One shared dashboard-style identity and a persistent violet left rail. */
+.brand{color:#FFFFFF!important}
+.brand>span:first-of-type{color:#38BDF8!important}
+.brand>span[style]{color:#94A3B8!important}
+header nav{display:none!important}
+#ss-left-rail{position:fixed;z-index:10000;inset:0 auto 0 0;width:268px;padding:28px 16px;background:linear-gradient(180deg,#17132f 0%,#111827 100%);border-right:1px solid #51418a;box-shadow:8px 0 32px #02061766;display:flex;flex-direction:column;gap:10px}
+#ss-left-rail .ss-rail-brand{display:block;padding:4px 12px 28px;color:#fff;text-decoration:none;font-size:21px;font-weight:850;letter-spacing:-.5px}
+#ss-left-rail .ss-rail-brand span{color:#38BDF8}
+#ss-left-rail a.ss-rail-link{display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 14px;border:1px solid transparent;border-radius:11px;color:#F8FAFC!important;background:transparent;text-decoration:none;font-weight:700;font-size:15px}
+#ss-left-rail a.ss-rail-link:hover{background:#31245b;border-color:#7864bd;color:#fff!important}
+#ss-left-rail a.ss-rail-link[aria-current=page]{background:linear-gradient(110deg,#5B21B6,#2563EB);border-color:#A78BFA;color:#fff!important;box-shadow:0 0 0 2px #8B5CF633,0 8px 24px #4c1d9566}
+#ss-left-rail a.ss-rail-link[aria-current=page]:before{content:"";width:7px;height:7px;border-radius:50%;background:#7DD3FC;flex:none}
+.wrap{width:calc(100% - 268px)!important;max-width:none!important;margin:0 0 0 268px!important}
+body{overflow-x:hidden}
+@media(max-width:760px){#ss-left-rail{width:190px;padding:18px 10px}#ss-left-rail .ss-rail-brand{font-size:17px;padding:4px 8px 20px}#ss-left-rail a.ss-rail-link{font-size:13px;padding:10px 9px}.wrap{width:calc(100% - 190px)!important;margin-left:190px!important;padding-left:12px!important;padding-right:12px!important}}
+/* Text stays white on dark surfaces; lavender surfaces use dark violet. */
+#ss-left-rail *{color:#F8FAFC}
+
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
@@ -319,4 +339,19 @@ function calc(g,a,b){return ({AND:a&&b,OR:a||b,XOR:a!==b,NAND:!(a&&b),NOR:!(a||b
 const vlsi=[['RTL','Designers describe intended digital behaviour in a hardware description language. The description is reviewed and checked before implementation.','Behavioural description'],['Synthesis','Synthesis transforms the RTL into a network of logic cells using a target technology library, while applying design constraints.','Mapped logic netlist'],['Floorplanning','The team plans the die outline, major regions, power structures and placement constraints.','Chip regions planned'],['Placement','Standard cells are arranged in the available layout area while balancing timing, congestion and other constraints.','Cells positioned'],['Clock and routing','Clock distribution is planned, and signal connections are routed through available metal layers.','Connections routed'],['Sign-off checks','Design checks examine timing, power, physical rules and layout consistency. Issues are resolved before release.','Implementation reviewed'],['Tape-out','The verified layout database is released for manufacturing according to the foundry process.','Layout released']];let vi=0;function showVlsi(){document.querySelectorAll('#vlsiSteps .step').forEach((x,i)=>x.classList.toggle('active',i===vi));$('vlsiTitle').textContent=vlsi[vi][0];$('vlsiText').textContent=vlsi[vi][1];$('flowVisual').innerHTML='<div>'+vlsi[vi][0]+'<br><small>'+vlsi[vi][2]+'</small></div><span class="arrow">→</span><div>'+(vlsi[vi+1]?.[0]||'Manufacturing')+'<br><small>'+(vlsi[vi+1]?.[2]||'Physical chip')+'</small></div>'} $('vlsiNext').onclick=()=>{vi=(vi+1)%vlsi.length;showVlsi()};$('vlsiPrev').onclick=()=>{vi=(vi+vlsi.length-1)%vlsi.length;showVlsi()};$('vlsiReset').onclick=()=>{vi=0;showVlsi()};document.querySelectorAll('#vlsiSteps .step').forEach((x,i)=>x.style.cursor='pointer');document.querySelectorAll('#vlsiSteps .step').forEach((x,i)=>x.onclick=()=>{vi=i;showVlsi()});showVlsi();
 $('runTests').onclick=()=>{let g=$('testGate').value,expected={AND:[0,0,0,1],OR:[0,1,1,1],XOR:[0,1,1,0],NAND:[1,1,1,0],NOR:[1,0,0,0],XNOR:[1,0,0,1]}[g],rows=[[0,0],[0,1],[1,0],[1,1]].map((p,i)=>({p,i,expected:expected[i],actual:calc(g,...p)}));let passed=rows.filter(r=>r.expected===r.actual).length;$('testRows').innerHTML=rows.map(r=>'<tr class="'+(r.expected===r.actual?'pass':'fail')+'"><td>'+(r.i+1)+'</td><td>'+r.p[0]+'</td><td>'+r.p[1]+'</td><td>'+r.expected+'</td><td>'+r.actual+'</td><td>'+(r.expected===r.actual?'PASS ✓':'FAIL ✕')+'</td></tr>').join('');$('testSummary').textContent=passed+' of 4 truth-table vectors passed for '+g+'. Expected results come from a reference truth table; actual results come from the selected logic model.';$('testSummary').classList.toggle('status',passed===4)};$('resetTests').onclick=()=>{$('testRows').innerHTML='<tr><td colspan="6" class="muted">No tests run yet.</td></tr>';$('testSummary').textContent='Ready to test all four binary input combinations.'};
 const quiz=[['What is the main starting material for most conventional silicon integrated circuits?',['Silicon','Copper','Glass'],0,'Silicon wafers provide the substrate on which integrated circuits are fabricated.'],['What does lithography help define?',['Wafer diameter','Patterns on the wafer','Package colour'],1,'Lithography transfers a pattern into a resist layer for subsequent processing.'],['Which device is commonly used as a voltage-controlled switch in CMOS logic?',['Resistor','MOSFET','Inductor'],1,'MOSFETs form the switching devices used in CMOS logic.'],['When does an AND gate output 1?',['Only when both inputs are 1','When either input is 1','When inputs differ'],0,'AND requires every input to be HIGH.'],['What is synthesis in a digital VLSI flow?',['Mapping RTL to logic cells','Cutting the wafer','Packaging the chip'],0,'Synthesis converts a hardware description into a technology-mapped logic implementation.'],['What is the purpose of verification?',['To decorate the layout','To check intended behaviour','To increase wafer size'],1,'Verification checks whether a design behaves as specified across selected scenarios.']];let qi=0,answered=false;function showQuiz(){let q=quiz[qi];answered=false;$('quizCount').textContent='CHALLENGE '+(qi+1)+' OF '+quiz.length;$('quizQuestion').textContent=q[0];$('quizFeedback').textContent='';$('quizOptions').innerHTML=q[1].map((v,i)=>'<button class="btn" data-q="'+i+'">'+v+'</button>').join('');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let good=+b.dataset.q===q[2];$('quizFeedback').textContent=(good?'Correct. ':'Good attempt. ')+q[3];$('quizOptions').querySelectorAll('button').forEach(x=>x.disabled=true)})}$('quizNext').onclick=()=>{qi=(qi+1)%quiz.length;showQuiz()};$('quizReset').onclick=()=>{qi=0;showQuiz()};showQuiz();
-</script></body></html>
+</script>
+<script id="ss-build-left-rail">
+document.addEventListener('DOMContentLoaded',()=>{
+ const rail=document.createElement('aside');rail.id='ss-left-rail';rail.setAttribute('aria-label','Main navigation');
+ rail.innerHTML='<a class="ss-rail-brand" href="/">✦ Silicon<span>Sathi</span></a>'+
+ '<a class="ss-rail-link" href="/">AI Tutor</a>'+
+ '<a class="ss-rail-link" href="/static/visual-lab.html">Visual Lab</a>'+
+ '<a class="ss-rail-link" href="/static/processor-3d.html">3D Processor</a>'+
+ '<a class="ss-rail-link" href="/static/design-universe.html">Design Universe</a>';
+ const current='/static/design-universe.html';
+ rail.querySelectorAll('a.ss-rail-link').forEach(a=>{if(a.getAttribute('href')===current){a.setAttribute('aria-current','page');a.setAttribute('aria-label',a.textContent+' (current page)')}});
+ document.body.prepend(rail);
+ const topNav=document.querySelector('header nav');if(topNav)topNav.remove();
+});
+</script>
+</body></html>
