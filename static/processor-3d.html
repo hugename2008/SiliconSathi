@@ -20,7 +20,7 @@
 <div class="layout">
 <section class="panel">
 <div class="stage-wrap"><div class="stage" id="stage" aria-label="Interactive 3D processor model"></div><div class="stage-title">SILICON DIE · CONCEPTUAL MODEL</div><div class="stage-status">● INTERACTIVE</div><div class="stage-hint">Drag to rotate · Scroll to zoom · Select a component</div></div>
-<div class="toolbar"><button class="btn primary" id="autoBtn" type="button">Ⅱ Pause rotation</button><button class="btn" id="resetBtn" type="button">↺ Reset view</button><button class="btn" id="topBtn" type="button">Top view</button></div>
+<div class="toolbar"><button class="btn primary" id="autoBtn" type="button">Ⅱ Pause rotation</button><button class="btn" id="flowBtn" type="button">✦ Pause data flow</button><button class="btn" id="resetBtn" type="button">↺ Reset view</button><button class="btn" id="topBtn" type="button">Top view</button></div>
 <p class="tip">This is an educational, simplified 3D model—not a physical processor layout or an electrical simulation.</p>
 </section>
 <aside class="side">
@@ -61,6 +61,21 @@ const packageTop=new THREE.Mesh(new THREE.BoxGeometry(5.25,.12,4.05),new THREE.M
 for(let i=0;i<18;i++){for(const side of [-1,1]){const pin=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.07),metal);pin.position.set(-2.35+i*.276,-.12,side*2.19);root.add(pin)}}
 for(let i=0;i<14;i++){for(const side of [-1,1]){const pin=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.12),metal);pin.position.set(side*2.8,-.12,-1.75+i*.27);root.add(pin)}}
 const grid=new THREE.GridHelper(18,36,0x1d5268,0x153047);grid.position.y=-.52;scene.add(grid);
+// Animated signal pulses illustrate conceptual data movement between processor blocks.
+const flowPaths=[
+  [new THREE.Vector3(-1.15,.9,-.65),new THREE.Vector3(-.05,.78,.72)],
+  [new THREE.Vector3(-.05,.78,.72),new THREE.Vector3(1.45,.8,.78)],
+  [new THREE.Vector3(1.25,.75,-.7),new THREE.Vector3(-1.15,.9,-.65)],
+  [new THREE.Vector3(-1.15,.9,-.65),new THREE.Vector3(-.05,.65,-.02)]
+];
+const flowDots=flowPaths.map((path,index)=>{
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(path),new THREE.LineBasicMaterial({color:index%2?0xa18bff:0x35d5e8,transparent:true,opacity:.48}));
+  dieGroup.add(line);
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.075,12,12),new THREE.MeshBasicMaterial({color:index%2?0xb9aaff:0x75f3ff}));
+  dieGroup.add(dot);
+  return {path,line,dot,offset:index*.23};
+});
+let flowRunning=true;
 const descriptions={
 core:['CPU cores','A CPU core fetches, decodes and executes instructions. Modern processors may contain multiple cores so they can work on different tasks at the same time.'],
 cache:['Cache','Cache is a small, fast memory close to the CPU cores. It keeps useful data and instructions nearby to reduce the need to access slower main memory.'],
@@ -75,10 +90,12 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domEl
 function applyExplode(v){explode=v;document.getElementById('explodeValue').textContent=v+'%';const t=v/100;dieGroup.position.y=t*.9;packageTop.position.y=-.01-t*.55;root.position.y=-t*.15;Object.entries(parts).forEach(([id,g])=>{const p=original[id];let lift=id==='core'?.65:id==='cache'?.95:id==='control'?1.2:id==='alu'?1.45:1.7;g.position.set(p[0],p[1]+t*lift,p[2])})}
 document.getElementById('explode').addEventListener('input',e=>applyExplode(Number(e.target.value)));
 document.getElementById('autoBtn').addEventListener('click',()=>{auto=!auto;document.getElementById('autoBtn').textContent=auto?'Ⅱ Pause rotation':'▶ Resume rotation'});
+document.getElementById('flowBtn').addEventListener('click',()=>{flowRunning=!flowRunning;document.getElementById('flowBtn').textContent=flowRunning?'✦ Pause data flow':'▶ Resume data flow';flowDots.forEach(item=>{item.dot.visible=flowRunning;item.line.visible=flowRunning})});
 document.getElementById('resetBtn').addEventListener('click',()=>{camera.position.set(7,6,8);controls.target.set(0,.35,0);controls.update();applyExplode(0);document.getElementById('explode').value=0;auto=true;document.getElementById('autoBtn').textContent='Ⅱ Pause rotation'});
 document.getElementById('topBtn').addEventListener('click',()=>{camera.position.set(0,10,.01);controls.target.set(0,.35,0);controls.update()});
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
-function animate(){requestAnimationFrame(animate);if(auto&&!controls.enabled===false)root.rotation.y+=.0025;controls.update();renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(auto&&controls.enabled)root.rotation.y+=.0025;if(flowRunning){flowDots.forEach(item=>{const t=(elapsed*.34+item.offset)%1;item.dot.position.copy(item.path[0]).lerp(item.path[1],t)})}controls.update();renderer.render(scene,camera)}animate();
 selectPart('core');
 </script>
 </body>
