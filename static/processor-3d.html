@@ -153,6 +153,33 @@ body :is(a,.link) { color:#FFFFFF !important; }
 body :is(a,.link):hover { color:#FFFFFF !important; }
 </style>
 <style id="ss-final-contrast">html body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span,.muted,.tip,.footer-note,.pipeline-status,.memory-status){color:#FFFFFF!important}html body :is(.control,.info,.component,.pipe-step,.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),html body :is(.control,.info,.component,.pipe-step,.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) *{color:#4F46E5!important}html body .info h3,html body .component strong,html body .control label{color:#352447!important}html body :is(.btn,.back){color:#FFFFFF!important}html body :is(.btn,.back):hover,html body .component:hover,html body .component.active{background:#E9DDF5!important;color:#4F46E5!important}html body :is(.btn,.back):hover *,html body .component:hover *,html body .component.active *{color:#4F46E5!important}html body .stage-hint,html body .stage-title{color:#FFFFFF!important}</style>
+
+<style id="ss-contrast-and-fullscreen-processor">
+/* Dark/transparent surfaces: white; bright blue is reserved for accents. */
+html,body{background:#070B16!important;color:#FFFFFF!important}
+body :is(.brand,.intro h1,.intro p,.eyebrow,.muted,.tip,.footer-note,.stage-title,.stage-hint,.stage-status){color:#FFFFFF!important}
+.panel{background:rgba(8,15,29,.78)!important;border-color:rgba(56,189,248,.34)!important;color:#FFFFFF!important;backdrop-filter:blur(10px)}
+.panel h2,.panel p,.side h2,.tip,.footer-note{color:#FFFFFF!important}
+/* These are deliberately lavender controls: use bold dark-violet ink. */
+.control,.component,.info{background:#EDE3FF!important;border:1px solid #B9A2F5!important;color:#30204D!important}
+.control :is(label,span,output,p),.component :is(span,small,strong),.info :is(h3,p){color:#30204D!important;font-weight:700!important}
+.component:hover,.component.active{background:#DCCBFF!important;border-color:#38BDF8!important;color:#30204D!important}
+.component:hover *,.component.active *{color:#30204D!important}
+.info h3{color:#30204D!important}.info p,.component small{color:#3D2B60!important}
+.btn,.back{background:#087DDB!important;color:#FFFFFF!important;border:1px solid #38BDF8!important}
+.btn:hover,.back:hover,.btn.primary{background:#16A6F5!important;color:#FFFFFF!important}
+a,.link,.brand span{color:#38BDF8!important}
+/* The interactive processor model is a full-viewport visual backdrop. */
+.stage-wrap{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:100vh!important;border:0!important;border-radius:0!important;z-index:0!important;opacity:.58;pointer-events:auto!important;background:radial-gradient(ellipse at 50% 45%,#075985 0%,#07172D 42%,#02050C 82%)!important}
+.stage{position:absolute!important;inset:0!important}
+.stage canvas{width:100%!important;height:100%!important}
+.wrap{position:relative!important;z-index:1!important;max-width:1450px!important;pointer-events:none}
+.wrap>*{pointer-events:auto}
+.wrap .panel{background:rgba(7,13,25,.78)!important}
+.wrap .stage-wrap{pointer-events:auto}
+.stage-title,.stage-hint{background:rgba(2,8,20,.7)!important;color:#FFFFFF!important}
+@media(max-width:760px){.stage-wrap{opacity:.34}.wrap{padding-top:12px!important}}
+</style>
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
