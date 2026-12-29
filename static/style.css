@@ -1940,3 +1940,60 @@ button.primary:hover,.primary-btn:hover,.send-btn:hover,.auth-submit:hover{filte
 @media (prefers-reduced-motion: reduce) {
   .chip-stage *, .welcome-icon, .brand-icon { animation:none !important; transition:none !important; }
 }
+
+
+/* Sidebar scrolling fix: keep navigation reachable on shorter screens */
+@media (min-width: 701px) {
+  .sidebar {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .sidebar-top {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(40,17,59,.55) transparent;
+    padding: 0 3px 12px 0;
+  }
+
+  .sidebar-top::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .sidebar-top::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar-top::-webkit-scrollbar-thumb {
+    background: rgba(40,17,59,.45);
+    border-radius: 999px;
+  }
+
+  .sidebar-bottom {
+    flex: 0 0 auto;
+    margin-top: auto;
+    background: linear-gradient(180deg,rgba(255,119,0,.94),rgba(139,34,255,.98));
+    padding-bottom: 2px;
+  }
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    max-height: 36dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .sidebar-top {
+    overflow: visible;
+  }
+}
