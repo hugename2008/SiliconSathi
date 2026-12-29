@@ -5,21 +5,21 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
-    --background: #080d18;
-    --sidebar: #0b1220;
-    --panel: #0d1626;
-    --panel-light: #111e31;
+    --background: #FFD200;
+    --sidebar: #FF7700;
+    --panel: #FF2A4B;
+    --panel-light: #FF5577;
 
-    --border: rgba(148, 163, 184, 0.13);
+    --border: rgba(43, 18, 60, 0.28);
 
-    --text: #e8eef8;
-    --muted: #8492a8;
-    --subtle: #5f6e84;
+    --text: #28113B;
+    --muted: #54235F;
+    --subtle: #71377B;
 
-    --cyan: #35d5e8;
-    --cyan-light: #8cecf5;
-    --purple: #9b8cff;
-    --green: #56d6a1;
+    --cyan: #00E5FF;
+    --cyan-light: #8B22FF;
+    --purple: #8B22FF;
+    --green: #39FF14;
 
     --radius: 14px;
 }
@@ -1883,3 +1883,16 @@ button:disabled {
         scroll-behavior: auto;
     }
 }
+
+
+/* Wacky & Slapstick palette — high-contrast playful engineering theme */
+:root{--pink:#FF55BB;--custard:#FFFDB8;--banana:#FFD200;--slapstick:#FF7700;--goo:#39FF14;--grape:#8B22FF;--boing:#00E5FF}
+body{background:var(--banana);color:var(--text)}
+.auth-screen{background:radial-gradient(ellipse at 18% 12%,rgba(255,85,187,.24),transparent 38%),radial-gradient(ellipse at 85% 85%,rgba(139,34,255,.20),transparent 42%),var(--banana)}
+.auth-card,.sidebar,.chat-header,.message-area,.input-area,.modal-content,.settings-panel{border-color:var(--border)}
+.sidebar{background:linear-gradient(165deg,#FF7700,#FF2A4B 72%,#8B22FF);color:#28113B}
+.sidebar a,.sidebar button{color:#28113B}
+button.primary,.primary-btn,.send-btn,.auth-submit{background:linear-gradient(120deg,#FF7700,#FF2A4B)!important;color:#FFFDB8!important;border:1px solid rgba(43,18,60,.28)!important;box-shadow:0 8px 24px rgba(255,42,75,.22)}
+button.primary:hover,.primary-btn:hover,.send-btn:hover,.auth-submit:hover{filter:saturate(1.2) brightness(1.06)}
+:focus-visible{outline-color:#8B22FF!important}
+::selection{background:#FF55BB;color:#28113B}
