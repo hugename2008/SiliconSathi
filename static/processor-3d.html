@@ -79,8 +79,8 @@ html, body { background:#000000 !important; color:#F8F5FC !important; }
 <aside class="side">
 <section class="panel"><h2>Layer controls</h2><div class="control"><label for="explode"><span>Exploded view</span><output id="explodeValue">0%</output></label><input id="explode" type="range" min="0" max="100" value="0"><p class="tip">Move the slider to separate the package, die and internal blocks.</p></div></section>
 <section class="panel"><h2>Explore components</h2><div class="component-list" id="componentList">
-<button class="component active" data-part="core"><span class="swatch" style="background:#00E5FF"></span><span>CPU cores<small>Execute instructions</small></span></button>
-<button class="component" data-part="cache"><span class="swatch" style="background:#8B5CF6"></span><span>Cache<small>Fast nearby memory</small></span></button>
+<button class="component active" data-part="core"><span class="swatch" style="background:#7C3AED"></span><span>CPU cores<small>Execute instructions</small></span></button>
+<button class="component" data-part="cache"><span class="swatch" style="background:#EAB308"></span><span>Cache<small>Fast nearby memory</small></span></button>
 <button class="component" data-part="control"><span class="swatch" style="background:#34D399"></span><span>Control unit<small>Coordinates operations</small></span></button>
 <button class="component" data-part="alu"><span class="swatch" style="background:#ffbd68"></span><span>ALU<small>Arithmetic and logic</small></span></button>
 <button class="component" data-part="bus"><span class="swatch" style="background:#6faeff"></span><span>Interconnect<small>Moves signals and data</small></span></button>
@@ -101,23 +101,23 @@ html, body { background:#000000 !important; color:#F8F5FC !important; }
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 const host=document.getElementById('stage');
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07101c,12,25);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x000000,12,25);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(7,6,8);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=16;controls.target.set(0,.35,0);
-scene.add(new THREE.HemisphereLight(0x9adfff,0x10152b,2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,8,5);scene.add(key);const rim=new THREE.PointLight(0x2bdcf5,18,14);rim.position.set(-4,4,-3);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xc4a7ff,0x08040d,2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,8,5);scene.add(key);const rim=new THREE.PointLight(0x7c3aed,22,14);rim.position.set(-4,4,-3);scene.add(rim);
 const root=new THREE.Group();scene.add(root);
 const mat=(color,metalness=.35,roughness=.35)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive:color,emissiveIntensity:.07});
-const dark=mat(0x172b40,.75,.28),metal=mat(0x8ca9bc,.8,.25),cyan=mat(0x35d5e8,.35,.28),violet=mat(0xa18bff),green=mat(0x56d6a1),amber=mat(0xffbd68),blue=mat(0x6faeff);
+const dark=mat(0x140d1b,.75,.28),metal=mat(0x9f8eaf,.8,.25),cyan=mat(0x7c3aed,.35,.28),violet=mat(0xeab308),green=mat(0x059669),amber=mat(0xeab308),blue=mat(0xc4a7ff);
 const base=new THREE.Mesh(new THREE.BoxGeometry(5.5,.34,4.3),dark);base.position.y=-.2;root.add(base);
 const rimBox=new THREE.Mesh(new THREE.BoxGeometry(5.62,.12,4.42),metal);rimBox.position.y=-.38;root.add(rimBox);
-const dieGroup=new THREE.Group();root.add(dieGroup);const die=new THREE.Mesh(new THREE.BoxGeometry(4.8,.18,3.65),mat(0x173d55,.55,.3));die.position.y=.12;dieGroup.add(die);
-function block(name,x,z,w,d,h,material){const g=new THREE.Group();g.position.set(x,.3,z);g.userData.part=name;const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.y=h/2;mesh.userData.part=name;g.add(mesh);const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0xb8f5ff,transparent:true,opacity:.42}));edge.position.y=h/2;g.add(edge);dieGroup.add(g);return g}
+const dieGroup=new THREE.Group();root.add(dieGroup);const die=new THREE.Mesh(new THREE.BoxGeometry(4.8,.18,3.65),mat(0x251833,.55,.3));die.position.y=.12;dieGroup.add(die);
+function block(name,x,z,w,d,h,material){const g=new THREE.Group();g.position.set(x,.3,z);g.userData.part=name;const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.y=h/2;mesh.userData.part=name;g.add(mesh);const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0xe9ddf5,transparent:true,opacity:.42}));edge.position.y=h/2;g.add(edge);dieGroup.add(g);return g}
 const parts={core:block('core',-1.15,-.65,1.45,1.15,.42,cyan),cache:block('cache',1.25,-.7,1.35,1.05,.34,violet),control:block('control',-.05,.72,1.1,.8,.3,green),alu:block('alu',1.45,.78,.95,.8,.32,amber),bus:block('bus',-.05,-.02,3.7,.18,.12,blue)};
 const packageTop=new THREE.Mesh(new THREE.BoxGeometry(5.25,.12,4.05),new THREE.MeshStandardMaterial({color:0x24415a,transparent:true,opacity:.18,metalness:.5,roughness:.3}));packageTop.position.y=-.01;root.add(packageTop);
 for(let i=0;i<18;i++){for(const side of [-1,1]){const pin=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.07),metal);pin.position.set(-2.35+i*.276,-.12,side*2.19);root.add(pin)}}
 for(let i=0;i<14;i++){for(const side of [-1,1]){const pin=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.12),metal);pin.position.set(side*2.8,-.12,-1.75+i*.27);root.add(pin)}}
-const grid=new THREE.GridHelper(18,36,0x1d5268,0x153047);grid.position.y=-.52;scene.add(grid);
+const grid=new THREE.GridHelper(18,36,0x5b3a78,0x24152f);grid.position.y=-.52;scene.add(grid);
 // Animated signal pulses illustrate conceptual data movement between processor blocks.
 const flowPaths=[
   [new THREE.Vector3(-1.15,.9,-.65),new THREE.Vector3(-.05,.78,.72)],
