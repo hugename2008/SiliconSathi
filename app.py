@@ -1124,6 +1124,53 @@ def chat():
         }), 500
 
 
+
+
+# --------------------------------------------------
+# VISUAL LAB AI EXPERIMENT EXPLANATIONS
+# --------------------------------------------------
+
+@app.route("/api/visual-lab/explain", methods=["POST"])
+@require_auth
+def visual_lab_explain():
+
+    data = request.get_json(silent=True) or {}
+    experiment = str(data.get("experiment") or "").strip()[:120]
+    observation = str(data.get("observation") or "").strip()[:1800]
+    language = str(data.get("language") or "english").lower()
+
+    if not experiment or not observation:
+        return jsonify({"error": "Please provide an experiment and its observation."}), 400
+
+    if language not in SUPPORTED_LANGUAGES:
+        language = "english"
+
+    try:
+        client = get_client()
+        prompt = (
+            "You are SiliconSathi's VLSI lab tutor. Explain the student's "
+            "educational circuit experiment accurately and clearly. "
+            "Distinguish idealised teaching models from real device behaviour. "
+            "Do not claim the simulation is SPICE-accurate. "
+            "Use concise step-by-step reasoning and preserve standard technical terms. "
+            + get_language_instructions(language)
+        )
+        result = client.chat.completions_v2(
+            model=MODEL,
+            messages=[
+                {"role": "system", "content": prompt},
+                {"role": "user", "content": (
+                    "Experiment: " + experiment + "\\nObserved state: " + observation
+                )}
+            ]
+        )
+        answer = result.choices[0].message.content.strip()
+        return jsonify({"explanation": answer, "language": language})
+
+    except Exception as error:
+        print("Visual Lab explanation error:", error)
+        return jsonify({"error": "Could not generate an experiment explanation right now."}), 500
+
 # --------------------------------------------------
 # SPEECH TO TEXT
 # --------------------------------------------------
