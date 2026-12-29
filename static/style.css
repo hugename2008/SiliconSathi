@@ -2576,3 +2576,17 @@ body :is(.history-item,.history-open,.history-item button,.history-item a){backg
 .settings-panel .voice-feature-icon,.settings-panel .voice-language-icon,.settings-panel .language-check,.settings-panel .tip-icon{color:#4F46E5!important}
 .settings-panel .voice-feature:hover,.settings-panel .voice-language-card:hover,.settings-panel .language-detection-card:hover,.settings-panel .tip-card:hover,.settings-panel .voice-feature:focus-within,.settings-panel .voice-language-card:focus-within{background:#E9DDF5!important;color:#352447!important}
 .settings-panel .voice-feature:hover *,.settings-panel .voice-language-card:hover *,.settings-panel .language-detection-card:hover *,.settings-panel .tip-card:hover *,.settings-panel .voice-feature:focus-within *,.settings-panel .voice-language-card:focus-within *{color:#352447!important}
+
+
+/* FINAL: voice learning cards are dark surfaces, so their text must be white. */
+.settings-panel .voice-feature,.settings-panel .voice-language-card,.settings-panel .language-detection-card,.settings-panel .tip-card{background:#111827!important;border:1px solid #334155!important;color:#FFFFFF!important}
+.settings-panel .voice-feature *,.settings-panel .voice-language-card *,.settings-panel .language-detection-card *,.settings-panel .tip-card *{color:#FFFFFF!important}
+.settings-panel .voice-feature-icon,.settings-panel .voice-language-icon{color:#FFFFFF!important}
+.settings-panel .language-check,.settings-panel .detection-indicator{color:#22C55E!important}
+.settings-panel .voice-feature:hover,.settings-panel .voice-language-card:hover,.settings-panel .language-detection-card:hover,.settings-panel .tip-card:hover{background:#1E293B!important;color:#FFFFFF!important;border-color:#6366F1!important}
+.settings-panel .voice-feature:hover *,.settings-panel .voice-language-card:hover *,.settings-panel .language-detection-card:hover *,.settings-panel .tip-card:hover *{color:#FFFFFF!important}
+/* White text for unfilled navigation and headings; preserve text on explicit light content surfaces. */
+.main-area :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button){color:#FFFFFF!important}
+.main-area .prompt-card:hover,.main-area .prompt-card:focus-visible{background:#F3EEFF!important;color:#352447!important}
+.main-area .prompt-card:hover *,.main-area .prompt-card:focus-visible *{color:#352447!important}
+.main-area .ai-message .message-content,.main-area .ai-message .message-content *,.main-area .composer,.main-area .composer *{color:#27272A!important}
