@@ -1997,3 +1997,55 @@ button.primary:hover,.primary-btn:hover,.send-btn:hover,.auth-submit:hover{filte
     overflow: visible;
   }
 }
+
+
+/* Restored SiliconSathi original Deep Space palette */
+:root {
+  --background:#080B18; --sidebar:#10172A; --panel:#10172A;
+  --panel-light:#17233A; --border:rgba(148,163,184,.22);
+  --text:#F8FAFC; --muted:#CBD5E1; --subtle:#94A3B8;
+  --cyan:#00E5FF; --cyan-light:#A5F3FC; --purple:#8B5CF6; --green:#34D399;
+}
+body,.app-shell { background:#080B18; color:#F8FAFC; }
+.sidebar {
+  background:linear-gradient(165deg,#10172A,#111B32 72%,#211B46);
+  color:#F8FAFC;
+}
+.sidebar a,.sidebar button { color:#E2E8F0; }
+.sidebar-top { scrollbar-color:rgba(0,229,255,.55) transparent; }
+.sidebar-top::-webkit-scrollbar-thumb { background:rgba(0,229,255,.55); }
+.main-area {
+  background:radial-gradient(ellipse at 50% 12%,rgba(0,229,255,.09),transparent 58%),#080B18;
+  color:#F8FAFC;
+}
+.topbar-left,.secure-label,.welcome-description,.message-content,
+.message-content h1,.message-content h2,.message-content h3,.message-content h4 { color:#F8FAFC; }
+.welcome-screen h2 span,.welcome-eyebrow,.message-content a,.speak-button:hover,
+.topic-links button:hover,.history-item.active .history-open { color:#00E5FF; }
+.welcome-icon,.brand-icon,.account-avatar {
+  background:linear-gradient(135deg,#00E5FF,#8B5CF6);
+  box-shadow:0 8px 28px rgba(0,229,255,.2);
+}
+.chip-stage .chip-core,.chip-stage .chip-top { border-color:#00E5FF; }
+.chip-stage .chip-mark,.chip-stage .chip-label { color:#A5F3FC; }
+.chip-stage .chip-glow { background:#00E5FF; box-shadow:0 0 32px #00E5FF; }
+.chip-stage .chip-pins { background:linear-gradient(90deg,#00E5FF,#8B5CF6); }
+.chip-stage .chip-orbit { border-color:rgba(139,92,246,.38); }
+.chip-stage .chip-node { background:#34D399; box-shadow:0 0 16px #34D399; }
+.new-chat-button,.send-button,.primary-button {
+  background:linear-gradient(110deg,#00E5FF,#8B5CF6); color:#080B18;
+}
+.composer,.prompt-card,.ai-message .message-content,.settings-panel,
+.language-detection-card,.voice-language-card,.tip-card { background-color:#10172A; }
+.composer textarea,.form-group input { color:#F8FAFC; }
+.mic-button,.back-to-top { background:#17233A; color:#A5F3FC; }
+.settings-panel { color:#F8FAFC; }
+.settings-panel .setting-description,.settings-panel small { color:#94A3B8; }
+.settings-panel .language-check,.online-indicator,.footer-dot { color:#34D399; }
+button.primary,.primary-btn,.send-btn,.auth-submit {
+  background:linear-gradient(120deg,#00E5FF,#8B5CF6)!important;
+  color:#080B18!important;border-color:rgba(165,243,252,.3)!important;
+  box-shadow:0 8px 24px rgba(0,229,255,.18);
+}
+:focus-visible { outline-color:#8B5CF6!important; }
+::selection { background:#8B5CF6;color:#F8FAFC; }
