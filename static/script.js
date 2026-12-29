@@ -537,7 +537,8 @@ async function sendMessage(message, responseLanguage = null) {
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                ...authHeaders()
             },
 
             body: JSON.stringify({
@@ -1068,6 +1069,7 @@ async function transcribeAudio(blob) {
         const response = await fetch("/speech-to-text", {
 
             method: "POST",
+            headers: authHeaders(),
             body: form
 
         });
