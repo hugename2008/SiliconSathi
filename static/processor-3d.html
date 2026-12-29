@@ -181,6 +181,47 @@ a,.link,.brand span{color:#38BDF8!important}
 @media(max-width:760px){.stage-wrap{opacity:.34}.wrap{padding-top:12px!important}}
 </style>
 <style id="ss-processor-background-layer-fix">.panel:has(.stage-wrap){backdrop-filter:none!important;background:transparent!important;box-shadow:none!important}.stage-wrap{position:fixed!important;z-index:0!important}.wrap{position:relative!important;z-index:1!important}</style>
+
+<style id="ss-final-processor-layout-v2">
+/* Sidebar clearly marks the page the learner is currently viewing. */
+.ss-global-nav a[aria-current="page"]{background:linear-gradient(100deg,#075985,#087DDB)!important;color:#FFFFFF!important;border:1px solid #38BDF8!important;box-shadow:0 0 0 2px rgba(56,189,248,.18),0 6px 20px rgba(14,165,233,.18)!important}
+.ss-global-nav a[aria-current="page"]:before{content:"●";color:#7DD3FC;margin-right:8px;font-size:10px}
+.ss-global-nav .ss-nav-brand span{color:#38BDF8!important}
+/* Full-screen model: remove the old panel clipping and let the model fill the viewport. */
+body>.stage-wrap{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:100vh!important;z-index:0!important;border:0!important;border-radius:0!important;opacity:.8!important;background:radial-gradient(ellipse at 50% 45%,#075985 0%,#07172D 46%,#02050C 100%)!important}
+body>.stage-wrap .stage{position:absolute!important;inset:0!important}
+body>.stage-wrap .stage canvas{width:100%!important;height:100%!important}
+body>.wrap{position:relative!important;z-index:2!important;max-width:none!important;padding:20px 24px 40px 248px!important;pointer-events:none}
+body>.wrap>*{pointer-events:auto}
+body>.wrap .top{background:rgba(4,12,26,.84)!important;border:1px solid rgba(56,189,248,.28)!important;border-radius:14px;padding:12px 16px}
+body>.wrap .intro{max-width:760px;background:rgba(4,12,26,.78)!important;padding:16px;border-radius:14px}
+body>.wrap .layout{display:block!important}
+body>.wrap .layout>section.panel{display:none!important}
+body>.wrap .side{position:fixed!important;z-index:5!important;right:22px!important;top:112px!important;width:min(340px,27vw)!important;max-height:calc(100vh - 132px)!important;overflow-y:auto!important;gap:12px!important}
+body>.wrap .side>.panel{background:rgba(5,14,30,.88)!important;border:1px solid rgba(56,189,248,.55)!important;box-shadow:0 12px 38px rgba(0,0,0,.42)!important;backdrop-filter:blur(12px)!important}
+body>.wrap .side h2,body>.wrap .side .tip{color:#FFFFFF!important}
+body>.wrap .control,body>.wrap .component,body>.wrap .info{background:#EDE3FF!important;border:1px solid #B9A2F5!important;color:#30204D!important}
+body>.wrap .control *,body>.wrap .component *,body>.wrap .info *{color:#30204D!important;font-weight:750!important}
+body>.wrap .component.active{background:#DCCBFF!important;border:2px solid #38BDF8!important;box-shadow:0 0 0 2px rgba(56,189,248,.2)!important}
+body>.wrap .component.active *{color:#30204D!important}
+body>.wrap .btn,body>.wrap .back{background:#087DDB!important;color:#FFFFFF!important}
+body>.wrap .toolbar{display:none!important}
+body>.wrap .tip{color:#FFFFFF!important}
+@media(max-width:850px){
+ body>.wrap{padding:12px!important}
+ body>.wrap .side{top:auto!important;bottom:12px!important;right:12px!important;width:min(330px,calc(100vw - 24px))!important;max-height:48vh!important}
+ body>.wrap .intro{max-width:calc(100% - 10px)}
+}
+</style>
+<script id="ss-processor-dom-layout-v2">
+document.addEventListener('DOMContentLoaded',()=>{
+ const stageWrap=document.querySelector('.stage-wrap');
+ const pageWrap=document.querySelector('body > .wrap');
+ if(stageWrap&&pageWrap&&stageWrap.parentElement!==document.body){document.body.insertBefore(stageWrap,pageWrap)}
+ const links=document.querySelectorAll('.ss-global-nav a[href]');
+ links.forEach(a=>{if(a.getAttribute('href')==='/static/processor-3d.html'){a.setAttribute('aria-current','page')}else{a.removeAttribute('aria-current')}});
+});
+</script>
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
