@@ -131,6 +131,40 @@ body :is(a,.link) { color:#FFFFFF !important; }
 body :is(a,.link):hover { color:#FFFFFF !important; }
 </style>
 <style id="ss-final-contrast">html body :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,em,th,td,a,span,.muted,.eyebrow,.wafer-label){color:#FFFFFF!important}html body :is(.btn:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active){background:#E9DDF5!important;color:#4F46E5!important;border-color:#6366F1!important}html body :is(.btn:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active) *{color:#4F46E5!important}html body .explain,html body .explain *{color:#FFFFFF!important}</style>
+
+<style id="ss-contrast-and-wafer-background">
+html,body{background:#070B16!important;color:#FFFFFF!important}
+body :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,.muted,.eyebrow,.footer){color:#FFFFFF!important}
+/* Make the silicon wafer a persistent full-screen background motif. */
+body{position:relative;isolation:isolate}
+body:before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;opacity:.48;background:
+radial-gradient(circle at 72% 48%,transparent 0 17%,rgba(56,189,248,.8) 17.2% 17.5%,transparent 17.8% 21%,rgba(56,189,248,.28) 21.2% 21.5%,transparent 21.8%),
+repeating-linear-gradient(0deg,transparent 0 34px,rgba(56,189,248,.10) 35px 36px),
+repeating-linear-gradient(90deg,transparent 0 34px,rgba(56,189,248,.10) 35px 36px),
+radial-gradient(ellipse at 72% 48%,rgba(14,116,190,.3),transparent 48%),
+#070B16}
+.panel{background:rgba(8,15,29,.82)!important;border-color:rgba(56,189,248,.34)!important;color:#FFFFFF!important;backdrop-filter:blur(8px)}
+.panel h2,.panel h3,.panel p,.panel .muted{color:#FFFFFF!important}
+.stage{background:rgba(3,12,25,.72)!important;border-color:#38BDF8!important}
+.wafer{width:min(38vw,390px)!important;height:min(38vw,390px)!important;box-shadow:0 0 70px rgba(56,189,248,.5),inset -20px -28px 45px #020914!important}
+.wafer:before{background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(56,189,248,.65) 18px 19px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(56,189,248,.65) 18px 19px)!important}
+.wafer-label{color:#FFFFFF!important;font-weight:800!important}
+/* Lavender explanation panels use bold deep-violet text. */
+.explain{background:#EDE3FF!important;border:1px solid #B9A2F5!important;color:#30204D!important;font-weight:700!important}
+.explain *{color:#30204D!important;font-weight:700!important}
+.controls label{color:#FFFFFF!important}
+.btn,.tab,select{background:#087DDB!important;color:#FFFFFF!important;border:1px solid #38BDF8!important}
+.btn:hover,.tab:hover,.tab[aria-selected=true],.tab.active,.btn.primary{background:#16A6F5!important;color:#FFFFFF!important;border-color:#7DD3FC!important}
+.logic-gate{background:#087DDB!important;color:#FFFFFF!important;border-color:#38BDF8!important}
+.reg,.flow div{background:rgba(8,45,78,.88)!important;color:#FFFFFF!important;border-color:#38BDF8!important}
+.arrow,.wafer-label{color:#FFFFFF!important}
+.step{background:#EDE3FF!important;color:#30204D!important;font-weight:800!important}
+.step.active{background:#087DDB!important;color:#FFFFFF!important;border-color:#38BDF8!important}
+table,td,th{color:#FFFFFF!important;border-color:#334155!important}
+th{background:#12345A!important}
+tr.pass{color:#4ADE80!important}
+@media(max-width:720px){.wafer{width:230px!important;height:230px!important}}
+</style>
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
