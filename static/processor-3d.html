@@ -32,6 +32,7 @@
 <button class="component" data-part="alu"><span class="swatch" style="background:#ffbd68"></span><span>ALU<small>Arithmetic and logic</small></span></button>
 <button class="component" data-part="bus"><span class="swatch" style="background:#6faeff"></span><span>Interconnect<small>Moves signals and data</small></span></button>
 </div></section>
+<section class="panel"><h2>Instruction journey</h2><p class="tip">Follow a simplified instruction through the processor.</p><div class="info" aria-live="polite"><div class="eyebrow" id="stepCount">STEP 1 OF 4</div><h3 id="stepTitle">Fetch</h3><p id="stepText">The processor retrieves the next instruction from memory.</p></div><div class="toolbar"><button class="btn primary" id="stepNext" type="button">Next step →</button><button class="btn" id="stepReset" type="button">↺ Restart</button></div></section>
 <section class="panel"><h2>Component guide</h2><div class="info" aria-live="polite"><h3 id="infoTitle">CPU cores</h3><p id="infoText">A CPU core fetches, decodes and executes instructions. Modern processors may contain multiple cores so they can work on different tasks at the same time.</p></div><p class="tip">Choose a component from the list or click a coloured block in the 3D model.</p></section>
 </aside>
 </div>
@@ -86,6 +87,16 @@ bus:['Interconnect','The interconnect provides paths for data, addresses and con
 let selected='core',auto=true,explode=0;const original={core:[-1.15,.3,-.65],cache:[1.25,.3,-.7],control:[-.05,.3,.72],alu:[1.45,.3,.78],bus:[-.05,.3,-.02]};
 function selectPart(id){if(!descriptions[id])return;selected=id;document.querySelectorAll('.component').forEach(b=>b.classList.toggle('active',b.dataset.part===id));document.getElementById('infoTitle').textContent=descriptions[id][0];document.getElementById('infoText').textContent=descriptions[id][1];Object.entries(parts).forEach(([key,g])=>g.children[0].material.emissiveIntensity=key===id?.42:.07)}
 document.querySelectorAll('.component').forEach(b=>b.addEventListener('click',()=>selectPart(b.dataset.part)));
+const journey=[
+ {name:'Fetch',part:'cache',text:'The processor retrieves the next instruction from memory. The instruction is brought closer to the core so it can be processed.'},
+ {name:'Decode',part:'control',text:'The control unit interprets the instruction and determines which operation and resources are needed.'},
+ {name:'Execute',part:'alu',text:'The relevant execution unit performs the requested operation. For arithmetic or logic instructions, the ALU does this work.'},
+ {name:'Write back',part:'core',text:'The result is written to the appropriate destination, such as a register, so later instructions can use it.'}
+];
+let journeyIndex=0;
+function showJourneyStep(){const s=journey[journeyIndex];document.getElementById('stepCount').textContent='STEP '+(journeyIndex+1)+' OF 4';document.getElementById('stepTitle').textContent=s.name;document.getElementById('stepText').textContent=s.text;document.getElementById('stepNext').textContent=journeyIndex===3?'✓ Journey complete':'Next step →';selectPart(s.part)}
+document.getElementById('stepNext').addEventListener('click',()=>{journeyIndex=(journeyIndex+1)%journey.length;showJourneyStep()});
+document.getElementById('stepReset').addEventListener('click',()=>{journeyIndex=0;showJourneyStep()});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(parts).flatMap(g=>g.children),true);if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.part)obj=obj.parent;if(obj?.userData.part)selectPart(obj.userData.part)}});
 function applyExplode(v){explode=v;document.getElementById('explodeValue').textContent=v+'%';const t=v/100;dieGroup.position.y=t*.9;packageTop.position.y=-.01-t*.55;root.position.y=-t*.15;Object.entries(parts).forEach(([id,g])=>{const p=original[id];let lift=id==='core'?.65:id==='cache'?.95:id==='control'?1.2:id==='alu'?1.45:1.7;g.position.set(p[0],p[1]+t*lift,p[2])})}
 document.getElementById('explode').addEventListener('input',e=>applyExplode(Number(e.target.value)));
