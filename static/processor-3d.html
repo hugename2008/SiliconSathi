@@ -222,6 +222,37 @@ document.addEventListener('DOMContentLoaded',()=>{
  links.forEach(a=>{if(a.getAttribute('href')==='/static/processor-3d.html'){a.setAttribute('aria-current','page')}else{a.removeAttribute('aria-current')}});
 });
 </script>
+
+<style id="ss-dashboard-nav-and-lavender-fix-v4">
+/* Use the dashboard's single persistent left navigation; remove it on standalone labs. */
+.ss-global-nav{display:none!important}
+body{padding-left:0!important}
+.wrap{max-width:none!important;margin:0 auto!important;padding-left:clamp(18px,3vw,48px)!important;padding-right:clamp(18px,3vw,48px)!important}
+.top .brand{color:#FFFFFF!important;font-family:inherit;font-weight:850;letter-spacing:-.5px}
+.top .brand>span:first-of-type{color:#38BDF8!important}
+.top .brand>span:last-of-type{color:#FFFFFF!important}
+.top .brand:before{content:"✦ ";color:#FFFFFF}
+.top .brand{font-size:21px}
+.top nav .back{background:#087DDB!important;color:#FFFFFF!important;border:1px solid #38BDF8!important}
+.top nav .back:hover{background:#16A6F5!important;color:#FFFFFF!important}
+/* Correct the lavender slider/help panel: every nested label and hint uses bold dark violet. */
+html body .side .control,html body .side .control *{background-color:transparent!important;color:#30204D!important;font-weight:750!important}
+html body .side .control{background:#EDE3FF!important;border:1px solid #B9A2F5!important}
+html body .side .control input[type=range]{accent-color:#087DDB!important}
+html body .side .component,html body .side .component *{background:#EDE3FF!important;color:#30204D!important;font-weight:750!important}
+html body .side .component.active,html body .side .component.active *{background:#DCCBFF!important;color:#30204D!important}
+html body .side .info,html body .side .info *{background:#EDE3FF!important;color:#30204D!important;font-weight:750!important}
+html body .side .tip{color:#30204D!important}
+html body .side .panel h2{color:#FFFFFF!important}
+html body .side .component .swatch{background-color:var(--swatch-color)!important}
+@media(max-width:760px){.wrap{padding:14px!important}}
+</style>
+<script id="ss-remove-duplicate-sidebar-v4">
+document.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.querySelector('.ss-global-nav');if(nav)nav.remove();
+ document.body.style.paddingLeft='0';
+});
+</script>
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
