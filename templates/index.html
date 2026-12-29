@@ -45,19 +45,40 @@
         src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
     </script>
 
-<style>
-/* Contrast refinement: dark text on lavender; white history labels on dark history rows. */
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,th,td,figcaption) {
- color:#27213A !important;
+<style id="ss-contrast-fix">
+/* Prompt cards turn lavender on hover: keep every nested text node purple. */
+.prompt-card:hover,.prompt-card:focus-visible,.prompt-card:active {
+  background:#F3EEFF !important; color:#352447 !important; border-color:#6366F1 !important;
 }
-body :is(.history-item,.history-open,.history-item button,.history-item a,.history-list .history-item,.history-list button) {
- color:#FFFFFF !important;
+.prompt-card:hover *,.prompt-card:focus-visible *,.prompt-card:active * {
+  color:#352447 !important;
 }
-body :is(.history-item,.history-open,.history-item button,.history-item a) :is(span,small,strong) {
- color:#FFFFFF !important;
+/* Voice learning and language cards use a light surface: dark readable ink. */
+.settings-panel .voice-feature,.settings-panel .voice-language-card,
+.settings-panel .language-detection-card,.settings-panel .tip-card {
+  color:#352447 !important;
 }
-</style></head>
+.settings-panel .voice-feature :is(*),.settings-panel .voice-language-card :is(*),
+.settings-panel .language-detection-card :is(*),.settings-panel .tip-card :is(*) {
+  color:#352447 !important;
+}
+.settings-panel .voice-feature-icon,.settings-panel .voice-language-icon,
+.settings-panel .language-check,.settings-panel .tip-icon {
+  color:#4F46E5 !important;
+}
+/* Explicitly preserve dark-purple text when these light cards are hovered/focused. */
+.settings-panel .voice-feature:hover,.settings-panel .voice-language-card:hover,
+.settings-panel .language-detection-card:hover,.settings-panel .tip-card:hover,
+.settings-panel .voice-feature:focus-within,.settings-panel .voice-language-card:focus-within {
+  background:#E9DDF5 !important; color:#352447 !important;
+}
+.settings-panel .voice-feature:hover *,.settings-panel .voice-language-card:hover *,
+.settings-panel .language-detection-card:hover *,.settings-panel .tip-card:hover *,
+.settings-panel .voice-feature:focus-within *,.settings-panel .voice-language-card:focus-within * {
+  color:#352447 !important;
+}
+</style>
+</head>
 
 <body>
 
