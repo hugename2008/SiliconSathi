@@ -2069,3 +2069,108 @@ button.primary,.primary-btn,.send-btn,.auth-submit {
 .sidebar-top::-webkit-scrollbar-thumb {
   background: rgba(0,229,255,.55) !important;
 }
+
+
+/* SiliconSathi approved theme — centralized final overrides */
+:root {
+  color-scheme: light;
+  --background: #352447;
+  --sidebar: #E9DDF5;
+  --panel: #E9DDF5;
+  --panel-light: #F3EEFF;
+  --border: #CBD5E1;
+  --text: #27272A;
+  --muted: #7E6A9E;
+  --subtle: #7E6A9E;
+  --cyan: #7C3AED;
+  --cyan-light: #A78BFA;
+  --purple: #7C3AED;
+  --green: #059669;
+  --gold: #EAB308;
+}
+body, .app-shell { background: #352447 !important; color: #F8F5FC; }
+.auth-screen {
+  background: radial-gradient(ellipse at 18% 12%, rgba(124,58,237,.25), transparent 40%),
+              radial-gradient(ellipse at 85% 85%, rgba(234,179,8,.12), transparent 38%), #352447 !important;
+}
+.auth-card, .settings-panel, .settings-header, .composer, .prompt-card,
+.ai-message .message-content, .language-detection-card, .voice-language-card,
+.tip-card, .modal-content {
+  background: #E9DDF5 !important; color: #27272A !important;
+  border-color: #CBD5E1 !important;
+}
+.auth-heading h2, .auth-card .brand h1, .auth-card label,
+.settings-panel strong, .settings-panel .setting-label { color: #27272A !important; }
+.auth-heading p, .auth-switch, .auth-footer, .settings-panel p,
+.settings-panel small, .settings-panel .setting-description { color: #7E6A9E !important; }
+.form-group label { color: #514168 !important; }
+.form-group input, .composer textarea {
+  background: #F3EEFF !important; color: #27272A !important;
+  border-color: #CBD5E1 !important;
+}
+.form-group input::placeholder, .composer textarea::placeholder { color: #7E6A9E !important; }
+.sidebar {
+  background: #E9DDF5 !important; color: #27272A !important;
+  border-color: #CBD5E1 !important;
+}
+.sidebar a, .sidebar button, .sidebar .brand h1,
+.sidebar .account-info strong { color: #27272A !important; }
+.sidebar .brand h1 span, .history-count, .history-item.active .history-open,
+.topic-links button:hover { color: #7C3AED !important; }
+.section-heading, .history-empty, .account-info span { color: #7E6A9E !important; }
+.history-open, .topic-links button { color: #514168 !important; }
+.history-item:hover, .history-item.active, .topic-links button:hover {
+  background: rgba(124,58,237,.09) !important;
+}
+.sidebar-bottom { background: transparent !important; border-color: #CBD5E1 !important; }
+.main-area {
+  background: radial-gradient(ellipse at 50% 10%, rgba(124,58,237,.18), transparent 58%), #352447 !important;
+  color: #F8F5FC !important;
+}
+.topbar { border-color: rgba(233,221,245,.28) !important; }
+.topbar-left, .secure-label, .welcome-description { color: #E9DDF5 !important; }
+.topbar-subtitle, .topbar-divider, .composer-note { color: #C8B7D9 !important; }
+.welcome-screen h2, .welcome-screen h2 span { color: #FFFFFF !important; }
+.welcome-eyebrow, .message-content a, .voice-status { color: #D8B4FE !important; }
+.welcome-icon, .brand-icon, .account-avatar {
+  background: linear-gradient(135deg,#7C3AED,#EAB308) !important;
+  color: #FFFFFF !important; box-shadow: 0 8px 28px rgba(124,58,237,.28) !important;
+}
+.prompt-card { color: #27272A !important; }
+.prompt-card:hover { border-color: #7C3AED !important; background: #F3EEFF !important; }
+.prompt-text strong, .prompt-card .prompt-text { color: #27272A !important; }
+.prompt-text small, .prompt-arrow { color: #7E6A9E !important; }
+.message-content { color: #27272A !important; }
+.ai-message .message-content { background: #E9DDF5 !important; color: #27272A !important; }
+.user-message .message-content { background: #7C3AED !important; color: #FFFFFF !important; border-color: #A78BFA !important; }
+.message-content h1, .message-content h2, .message-content h3,
+.message-content h4, .message-content strong { color: #51218A !important; }
+.message-content blockquote { background: #F3EEFF !important; color: #514168 !important; border-color: #7C3AED !important; }
+.message-content code, .message-content pre { background: #352447 !important; color: #F3EEFF !important; }
+.message-content pre code { color: #F3EEFF !important; }
+.message-content th { background: #DDD0ED !important; color: #51218A !important; }
+.message-content th, .message-content td { border-color: #CBD5E1 !important; }
+.composer { background: #E9DDF5 !important; }
+.composer textarea { color: #27272A !important; }
+.mic-button { background: #F3EEFF !important; color: #7C3AED !important; border-color: #CBD5E1 !important; }
+.send-button, .new-chat-button, .primary-button, .auth-submit,
+button.primary, .primary-btn, .send-btn {
+  background: linear-gradient(115deg,#7C3AED,#9560E8) !important;
+  color: #FFFFFF !important; border-color: #7C3AED !important;
+  box-shadow: 0 8px 24px rgba(124,58,237,.2) !important;
+}
+.secondary-button, .mic-button:hover { border-color: #EAB308 !important; }
+.chip-stage .chip-core, .chip-stage .chip-top { border-color: #7C3AED !important; }
+.chip-stage .chip-mark, .chip-stage .chip-label { color: #E9DDF5 !important; }
+.chip-stage .chip-glow { background: #7C3AED !important; box-shadow: 0 0 32px #7C3AED !important; }
+.chip-stage .chip-pins { background: linear-gradient(90deg,#7C3AED,#EAB308) !important; }
+.chip-stage .chip-orbit { border-color: rgba(234,179,8,.55) !important; }
+.chip-stage .chip-node { background: #EAB308 !important; box-shadow: 0 0 16px #EAB308 !important; }
+.online-indicator, .footer-dot, .settings-panel .language-check { color: #059669 !important; background-color: #059669 !important; }
+.auth-message { color: #059669 !important; }
+.auth-message.error { color: #E11D48 !important; }
+:where(a,button,input,textarea,select,[tabindex]):focus-visible { outline: 3px solid #EAB308 !important; outline-offset: 3px; }
+::selection { background: #7C3AED !important; color: #FFFFFF !important; }
+@media (prefers-reduced-motion: reduce) {
+  .chip-stage *, .welcome-icon, .brand-icon { animation: none !important; transition: none !important; }
+}
