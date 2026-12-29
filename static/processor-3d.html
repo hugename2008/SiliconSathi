@@ -33,6 +33,7 @@
 <button class="component" data-part="bus"><span class="swatch" style="background:#6faeff"></span><span>Interconnect<small>Moves signals and data</small></span></button>
 </div></section>
 <section class="panel"><h2>Instruction journey</h2><p class="tip">Follow a simplified instruction through the processor.</p><div class="info" aria-live="polite"><div class="eyebrow" id="stepCount">STEP 1 OF 4</div><h3 id="stepTitle">Fetch</h3><p id="stepText">The processor retrieves the next instruction from memory.</p></div><div class="toolbar"><button class="btn primary" id="stepNext" type="button">Next step →</button><button class="btn" id="stepReset" type="button">↺ Restart</button></div></section>
+<section class="panel"><h2>Mini instruction simulator</h2><p class="tip">Try a tiny educational instruction set. Registers start with R1 = 7 and R2 = 3.</p><label for="instruction" class="tip">Instruction</label><input id="instruction" value="ADD R3, R1, R2" spellcheck="false" style="display:block;width:100%;margin:7px 0;padding:10px;border-radius:8px;border:1px solid var(--line);background:#091522;color:var(--text);font:13px ui-monospace,monospace"><div class="toolbar"><button class="btn primary" id="runInstruction" type="button">▶ Execute</button><button class="btn" id="resetRegisters" type="button">↺ Reset registers</button></div><div class="info" style="margin-top:12px"><h3>Register file</h3><p id="registerView" style="font:13px ui-monospace,monospace;white-space:pre-line">R1 = 7    R2 = 3<br>R3 = 0    R4 = 0</p></div><p class="tip" id="simStatus" aria-live="polite">Supported: MOV Rd, immediate · ADD Rd, Rs1, Rs2 · SUB Rd, Rs1, Rs2</p></section>
 <section class="panel"><h2>Component guide</h2><div class="info" aria-live="polite"><h3 id="infoTitle">CPU cores</h3><p id="infoText">A CPU core fetches, decodes and executes instructions. Modern processors may contain multiple cores so they can work on different tasks at the same time.</p></div><p class="tip">Choose a component from the list or click a coloured block in the 3D model.</p></section>
 </aside>
 </div>
@@ -87,6 +88,21 @@ bus:['Interconnect','The interconnect provides paths for data, addresses and con
 let selected='core',auto=true,explode=0;const original={core:[-1.15,.3,-.65],cache:[1.25,.3,-.7],control:[-.05,.3,.72],alu:[1.45,.3,.78],bus:[-.05,.3,-.02]};
 function selectPart(id){if(!descriptions[id])return;selected=id;document.querySelectorAll('.component').forEach(b=>b.classList.toggle('active',b.dataset.part===id));document.getElementById('infoTitle').textContent=descriptions[id][0];document.getElementById('infoText').textContent=descriptions[id][1];Object.entries(parts).forEach(([key,g])=>g.children[0].material.emissiveIntensity=key===id?.42:.07)}
 document.querySelectorAll('.component').forEach(b=>b.addEventListener('click',()=>selectPart(b.dataset.part)));
+let registers={R1:7,R2:3,R3:0,R4:0};
+function renderRegisters(){document.getElementById('registerView').textContent=Object.entries(registers).map(([k,v])=>k+' = '+v).join('    ').replace(/    /g,'    ')}
+function executeInstruction(){
+ const input=document.getElementById('instruction').value.trim().toUpperCase().replace(/,/g,' ').split(/\\s+/);
+ const op=input[0],dest=input[1],a=input[2],b=input[3];let result;
+ if(!Object.prototype.hasOwnProperty.call(registers,dest)){document.getElementById('simStatus').textContent='Use a destination register from R1 to R4.';return}
+ if(op==='MOV'&&input.length===3&&/^-?\\d+$/.test(a)){result=Number(a);registers[dest]=result;selectPart('core');document.getElementById('simStatus').textContent='FETCH → DECODE → EXECUTE → WRITE BACK: '+dest+' now stores '+result+'.'}
+ else if((op==='ADD'||op==='SUB')&&input.length===4&&Object.prototype.hasOwnProperty.call(registers,a)&&Object.prototype.hasOwnProperty.call(registers,b)){result=op==='ADD'?registers[a]+registers[b]:registers[a]-registers[b];registers[dest]=result;selectPart('alu');document.getElementById('simStatus').textContent='ALU '+(op==='ADD'?'added':'subtracted')+' the source registers. '+dest+' now stores '+result+'.'}
+ else{document.getElementById('simStatus').textContent='Invalid instruction. Try ADD R3, R1, R2 or MOV R4, 12.';return}
+ renderRegisters();
+}
+document.getElementById('runInstruction').addEventListener('click',executeInstruction);
+document.getElementById('instruction').addEventListener('keydown',e=>{if(e.key==='Enter')executeInstruction()});
+document.getElementById('resetRegisters').addEventListener('click',()=>{registers={R1:7,R2:3,R3:0,R4:0};renderRegisters();document.getElementById('simStatus').textContent='Registers reset. Ready for another instruction.'});
+renderRegisters();
 const journey=[
  {name:'Fetch',part:'cache',text:'The processor retrieves the next instruction from memory. The instruction is brought closer to the core so it can be processed.'},
  {name:'Decode',part:'control',text:'The control unit interprets the instruction and determines which operation and resources are needed.'},
