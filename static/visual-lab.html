@@ -13,6 +13,20 @@ a{color:#FF7700}.brand span{color:#FF55BB}
 .explain{background:#321B36;color:#FFF1D6}
 input[type=range]{accent-color:#FF55BB}
 svg text{fill:#FFF1D6}
+
+/* Restored original Deep Space palette */
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 12% 0,rgba(0,229,255,.12),transparent 42%),#080B18!important;color:#F8FAFC!important}
+.panel,.challenge{background:#10172A!important;border-color:#26374D!important;color:#F8FAFC!important}
+.stage{background:#080B18!important;border-color:#00E5FF!important}
+a{color:#00E5FF!important}.brand span{color:#8B5CF6!important}
+.tab,.btn,select,.back{background:linear-gradient(120deg,#00E5FF,#8B5CF6)!important;color:#080B18!important;border-color:#8B5CF6!important}
+.tab[aria-selected=true],.tab.active,.btn.primary{background:#34D399!important;color:#080B18!important;border-color:#34D399!important}
+.gate{border-color:#00E5FF!important;color:#A5F3FC!important}
+.node.on,.feedback{color:#34D399!important;border-color:#34D399!important}
+.explain{background:#17233A!important;color:#F8FAFC!important}
+input[type=range]{accent-color:#8B5CF6!important}
+svg text{fill:#F8FAFC!important}
 </style></head><body><main class="wrap"><header><div class="brand">✦ Silicon<span>Sathi</span> / Visual Lab</div><nav aria-label="Explore SiliconSathi"><a class="back" href="/">AI Tutor</a><a class="back" href="/static/processor-3d.html">3D Processor</a><a class="back" href="/static/design-universe.html">Design Universe</a></nav></header><section class="intro"><div class="muted">INTERACTIVE LEARNING</div><h1>Explore circuits by seeing how they work.</h1><p class="muted">Change inputs, observe circuit states, and practise digital-electronics fundamentals.</p></section>
 <nav class="tabs"><button class="tab" data-tab="logic" aria-selected="true">Logic gates</button><button class="tab" data-tab="transistor" aria-selected="false">Transistor</button><button class="tab" data-tab="cmos" aria-selected="false">CMOS inverter</button><button class="tab" data-tab="challenge" aria-selected="false">Challenges</button></nav>
 <section id="logic" class="panel"><h2>Logic-gate playground</h2><p class="muted">Choose a gate and toggle its binary inputs.</p><div class="layout"><div class="stage"><div class="circuit"><div><div class="node" id="aNode">A = 0</div><div class="node" id="bNode" style="margin-top:12px">B = 0</div></div><div class="wire" id="inWire"></div><div class="gate" id="gateShape">AND</div><div class="wire" id="outWire"></div><div class="node" id="outNode">Y = 0</div></div></div><div><label>Gate <select id="gateType"><option>AND</option><option>OR</option><option>XOR</option><option>NAND</option><option>NOR</option><option>XNOR</option></select></label><div class="controls"><label><input type="checkbox" id="inputA"> Input A</label><label><input type="checkbox" id="inputB"> Input B</label></div><p class="explain" id="gateExplain"></p></div></div><table><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody id="truthBody"></tbody></table></section>
