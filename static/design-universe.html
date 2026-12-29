@@ -311,7 +311,20 @@ body{overflow-x:hidden}
 /* Text stays white on dark surfaces; lavender surfaces use dark violet. */
 #ss-left-rail *{color:#F8FAFC}
 </style>
-</head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation" hidden>
+<style id="ss-sidebar-layout-final">
+ html,body{min-height:100%;overflow-x:hidden}
+ #ss-left-rail{position:fixed!important;z-index:100000!important;inset:0 auto 0 0!important;width:268px!important;min-height:100vh!important;padding:28px 16px!important;background:linear-gradient(180deg,#211642 0%,#17132f 52%,#111827 100%)!important;border-right:1px solid #6650a4!important;box-shadow:8px 0 32px #02061766!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+ #ss-left-rail .ss-rail-brand{display:block!important;padding:4px 12px 28px!important;color:#fff!important;text-decoration:none!important;font-size:21px!important;font-weight:850!important;letter-spacing:-.5px!important}
+ #ss-left-rail .ss-rail-brand span{color:#38BDF8!important}
+ #ss-left-rail a.ss-rail-link{display:flex!important;align-items:center!important;gap:10px!important;min-height:48px!important;padding:11px 14px!important;border:1px solid transparent!important;border-radius:11px!important;color:#F8FAFC!important;background:transparent!important;text-decoration:none!important;font-weight:700!important;font-size:15px!important}
+ #ss-left-rail a.ss-rail-link:hover{background:#38275f!important;border-color:#8B72D0!important;color:#fff!important}
+ #ss-left-rail a.ss-rail-link[aria-current=page]{background:linear-gradient(110deg,#6D28D9,#2563EB)!important;border-color:#C4B5FD!important;color:#fff!important;box-shadow:0 0 0 2px #8B5CF633,0 8px 24px #4c1d9566!important}
+ #ss-left-rail a.ss-rail-link[aria-current=page]:before{content:"";width:7px;height:7px;border-radius:50%;background:#7DD3FC;flex:none}
+ body{padding-left:268px!important}
+ body>.wrap,.wrap{width:calc(100% - 268px)!important;max-width:none!important;margin-left:268px!important;margin-right:0!important;padding-left:24px!important;padding-right:24px!important}
+ header.top nav,header.top .top-links,header.top .page-links{display:none!important}
+ @media(max-width:760px){#ss-left-rail{width:190px!important;padding:18px 10px!important}#ss-left-rail .ss-rail-brand{font-size:17px!important;padding:4px 8px 20px!important}#ss-left-rail a.ss-rail-link{font-size:13px!important;padding:10px 9px!important}body{padding-left:190px!important}body>.wrap,.wrap{width:calc(100% - 190px)!important;margin-left:190px!important;padding-left:12px!important;padding-right:12px!important}}
+ </style></head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation" hidden>
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
 <a href="/static/visual-lab.html" aria-label="Visual Lab">Visual Lab</a>
@@ -341,17 +354,28 @@ $('runTests').onclick=()=>{let g=$('testGate').value,expected={AND:[0,0,0,1],OR:
 const quiz=[['What is the main starting material for most conventional silicon integrated circuits?',['Silicon','Copper','Glass'],0,'Silicon wafers provide the substrate on which integrated circuits are fabricated.'],['What does lithography help define?',['Wafer diameter','Patterns on the wafer','Package colour'],1,'Lithography transfers a pattern into a resist layer for subsequent processing.'],['Which device is commonly used as a voltage-controlled switch in CMOS logic?',['Resistor','MOSFET','Inductor'],1,'MOSFETs form the switching devices used in CMOS logic.'],['When does an AND gate output 1?',['Only when both inputs are 1','When either input is 1','When inputs differ'],0,'AND requires every input to be HIGH.'],['What is synthesis in a digital VLSI flow?',['Mapping RTL to logic cells','Cutting the wafer','Packaging the chip'],0,'Synthesis converts a hardware description into a technology-mapped logic implementation.'],['What is the purpose of verification?',['To decorate the layout','To check intended behaviour','To increase wafer size'],1,'Verification checks whether a design behaves as specified across selected scenarios.']];let qi=0,answered=false;function showQuiz(){let q=quiz[qi];answered=false;$('quizCount').textContent='CHALLENGE '+(qi+1)+' OF '+quiz.length;$('quizQuestion').textContent=q[0];$('quizFeedback').textContent='';$('quizOptions').innerHTML=q[1].map((v,i)=>'<button class="btn" data-q="'+i+'">'+v+'</button>').join('');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let good=+b.dataset.q===q[2];$('quizFeedback').textContent=(good?'Correct. ':'Good attempt. ')+q[3];$('quizOptions').querySelectorAll('button').forEach(x=>x.disabled=true)})}$('quizNext').onclick=()=>{qi=(qi+1)%quiz.length;showQuiz()};$('quizReset').onclick=()=>{qi=0;showQuiz()};showQuiz();
 </script>
 <script id="ss-build-left-rail">
-document.addEventListener('DOMContentLoaded',()=>{
- const rail=document.createElement('aside');rail.id='ss-left-rail';rail.setAttribute('aria-label','Main navigation');
- rail.innerHTML='<a class="ss-rail-brand" href="/">✦ Silicon<span>Sathi</span></a>'+
- '<a class="ss-rail-link" href="/">AI Tutor</a>'+
- '<a class="ss-rail-link" href="/static/visual-lab.html">Visual Lab</a>'+
- '<a class="ss-rail-link" href="/static/processor-3d.html">3D Processor</a>'+
- '<a class="ss-rail-link" href="/static/design-universe.html">Design Universe</a>';
- const current='/static/design-universe.html';
- rail.querySelectorAll('a.ss-rail-link').forEach(a=>{if(a.getAttribute('href')===current){a.setAttribute('aria-current','page');a.setAttribute('aria-label',a.textContent+' (current page)')}});
- document.body.prepend(rail);
- const topNav=document.querySelector('header nav');if(topNav)topNav.remove();
-});
+(()=>{
+ const build=()=>{
+  if(!document.body)return;
+  let rail=document.getElementById('ss-left-rail');
+  if(!rail){
+   rail=document.createElement('aside');rail.id='ss-left-rail';rail.setAttribute('aria-label','Main navigation');
+   rail.innerHTML='<a class="ss-rail-brand" href="/">✦ Silicon<span>Sathi</span></a>'+
+    '<a class="ss-rail-link" href="/">AI Tutor</a>'+
+    '<a class="ss-rail-link" href="/static/visual-lab.html">Visual Lab</a>'+
+    '<a class="ss-rail-link" href="/static/processor-3d.html">3D Processor</a>'+
+    '<a class="ss-rail-link" href="/static/design-universe.html">Design Universe</a>';
+   document.body.prepend(rail);
+  }
+  const current='/static/design-universe.html';
+  rail.querySelectorAll('a.ss-rail-link').forEach(a=>{
+   if(a.getAttribute('href')===current){a.setAttribute('aria-current','page');a.setAttribute('aria-label',a.textContent+' (current page)')}
+   else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('header nav,.ss-global-nav').forEach(n=>n.remove());
+  document.querySelectorAll('header.top').forEach(h=>{h.querySelectorAll('nav,.top-links,.page-links').forEach(n=>n.remove())});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});else build();
+})();
 </script>
 </body></html>
