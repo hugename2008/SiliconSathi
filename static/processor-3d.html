@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiliconSathi | 3D Processor Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#070d18;--panel:#101c2d;--line:#26374d;--text:#e8eef8;--muted:#9aa9bc;--cyan:#35d5e8;--violet:#a18bff;--green:#56d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#102b42 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1250px;margin:auto;padding:22px 18px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:19px;font-weight:800}.brand span{color:var(--cyan)}a,.link{color:var(--cyan);text-decoration:none}.back,.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#14243a;color:var(--text);cursor:pointer;text-decoration:none}.btn:hover,.back:hover{border-color:var(--cyan)}.btn.primary{background:#123747;border-color:#28798a}.intro{margin:25px 0 18px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}.intro h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:8px 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);gap:16px}.panel{background:linear-gradient(145deg,rgba(18,34,54,.96),rgba(10,20,34,.96));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 50px #0003}.stage-wrap{position:relative;min-height:470px;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#12324a 0,#091522 52%,#07101c 100%);border:1px solid #20364c}.stage{position:absolute;inset:0}.stage canvas{display:block;width:100%;height:100%;touch-action:none}.stage-hint{position:absolute;left:14px;bottom:12px;color:#9db1c8;font-size:11px;pointer-events:none;background:#07101cc9;padding:6px 9px;border-radius:7px}.stage-title{position:absolute;top:13px;left:15px;color:#b9d7e7;font-size:11px;letter-spacing:1.5px;pointer-events:none}.stage-status{position:absolute;right:14px;top:13px;color:var(--green);font-size:10px;pointer-events:none}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.side h2,.panel h2{font-size:16px;margin:0 0 10px}.side{display:flex;flex-direction:column;gap:14px}.control{padding:12px;border:1px solid var(--line);border-radius:11px;background:#0b1727}.control label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}.control input{width:100%;margin:12px 0 2px;accent-color:var(--cyan)}.component-list{display:grid;gap:7px}.component{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;text-align:left;background:#0b1727;color:var(--text);border:1px solid var(--line);border-radius:9px;cursor:pointer}.component:hover,.component.active{border-color:var(--cyan);background:#103044}.swatch{width:10px;height:10px;border-radius:3px;flex:none}.component small{display:block;color:var(--muted);font-size:10px}.info{min-height:145px;padding:13px;border-radius:11px;background:#0b1727;border:1px solid var(--line)}.info h3{margin:0 0 7px;font-size:15px;color:#dffaff}.info p{margin:0;color:var(--muted);font-size:12px}.tip{font-size:11px;color:var(--muted);margin-top:10px}.footer-note{margin-top:14px;color:#8092a8;font-size:11px;text-align:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stage-wrap{min-height:390px}.side{display:grid;grid-template-columns:1fr 1fr}.side .info{grid-column:1/-1}}
+@media(max-width:560px){.wrap{padding:15px 11px 35px}.stage-wrap{min-height:330px}.side{display:flex}.panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">Silicon<span>Sathi</span> <span style="color:#8194aa;font-size:12px;font-weight:500">/ 3D Processor Studio</span></div><a class="back" href="{{ url_for('static', filename='visual-lab.html') }}">← Back to Visual Lab</a></header>
+<section class="intro"><div class="eyebrow">INTERACTIVE CHIP EXPLORER</div><h1>Explore the processor, <span style="color:var(--cyan)">layer by layer.</span></h1><p class="muted">Rotate the chip, separate its layers, and select a component to learn how a simplified processor is organised.</p></section>
+<div class="layout">
+<section class="panel">
+<div class="stage-wrap"><div class="stage" id="stage" aria-label="Interactive 3D processor model"></div><div class="stage-title">SILICON DIE · CONCEPTUAL MODEL</div><div class="stage-status">● INTERACTIVE</div><div class="stage-hint">Drag to rotate · Scroll to zoom · Select a component</div></div>
+<div class="toolbar"><button class="btn primary" id="autoBtn" type="button">Ⅱ Pause rotation</button><button class="btn" id="resetBtn" type="button">↺ Reset view</button><button class="btn" id="topBtn" type="button">Top view</button></div>
+<p class="tip">This is an educational, simplified 3D model—not a physical processor layout or an electrical simulation.</p>
+</section>
+<aside class="side">
+<section class="panel"><h2>Layer controls</h2><div class="control"><label for="explode"><span>Exploded view</span><output id="explodeValue">0%</output></label><input id="explode" type="range" min="0" max="100" value="0"><p class="tip">Move the slider to separate the package, die and internal blocks.</p></div></section>
+<section class="panel"><h2>Explore components</h2><div class="component-list" id="componentList">
+<button class="component active" data-part="core"><span class="swatch" style="background:#35d5e8"></span><span>CPU cores<small>Execute instructions</small></span></button>
+<button class="component" data-part="cache"><span class="swatch" style="background:#a18bff"></span><span>Cache<small>Fast nearby memory</small></span></button>
+<button class="component" data-part="control"><span class="swatch" style="background:#56d6a1"></span><span>Control unit<small>Coordinates operations</small></span></button>
+<button class="component" data-part="alu"><span class="swatch" style="background:#ffbd68"></span><span>ALU<small>Arithmetic and logic</small></span></button>
+<button class="component" data-part="bus"><span class="swatch" style="background:#6faeff"></span><span>Interconnect<small>Moves signals and data</small></span></button>
+</div></section>
+<section class="panel"><h2>Component guide</h2><div class="info" aria-live="polite"><h3 id="infoTitle">CPU cores</h3><p id="infoText">A CPU core fetches, decodes and executes instructions. Modern processors may contain multiple cores so they can work on different tasks at the same time.</p></div><p class="tip">Choose a component from the list or click a coloured block in the 3D model.</p></section>
+</aside>
+</div>
+<div class="footer-note">SiliconSathi · Learn semiconductor concepts by exploring them visually.</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const host=document.getElementById('stage');
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x07101c,12,25);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(7,6,8);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=16;controls.target.set(0,.35,0);
+scene.add(new THREE.HemisphereLight(0x9adfff,0x10152b,2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,8,5);scene.add(key);const rim=new THREE.PointLight(0x2bdcf5,18,14);rim.position.set(-4,4,-3);scene.add(rim);
+const root=new THREE.Group();scene.add(root);
+const mat=(color,metalness=.35,roughness=.35)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive:color,emissiveIntensity:.07});
+const dark=mat(0x172b40,.75,.28),metal=mat(0x8ca9bc,.8,.25),cyan=mat(0x35d5e8,.35,.28),violet=mat(0xa18bff),green=mat(0x56d6a1),amber=mat(0xffbd68),blue=mat(0x6faeff);
+const base=new THREE.Mesh(new THREE.BoxGeometry(5.5,.34,4.3),dark);base.position.y=-.2;root.add(base);
+const rimBox=new THREE.Mesh(new THREE.BoxGeometry(5.62,.12,4.42),metal);rimBox.position.y=-.38;root.add(rimBox);
+const dieGroup=new THREE.Group();root.add(dieGroup);const die=new THREE.Mesh(new THREE.BoxGeometry(4.8,.18,3.65),mat(0x173d55,.55,.3));die.position.y=.12;dieGroup.add(die);
+function block(name,x,z,w,d,h,material){const g=new THREE.Group();g.position.set(x,.3,z);g.userData.part=name;const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.y=h/2;mesh.userData.part=name;g.add(mesh);const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0xb8f5ff,transparent:true,opacity:.42}));edge.position.y=h/2;g.add(edge);dieGroup.add(g);return g}
+const parts={core:block('core',-1.15,-.65,1.45,1.15,.42,cyan),cache:block('cache',1.25,-.7,1.35,1.05,.34,violet),control:block('control',-.05,.72,1.1,.8,.3,green),alu:block('alu',1.45,.78,.95,.8,.32,amber),bus:block('bus',-.05,-.02,3.7,.18,.12,blue)};
+const packageTop=new THREE.Mesh(new THREE.BoxGeometry(5.25,.12,4.05),new THREE.MeshStandardMaterial({color:0x24415a,transparent:true,opacity:.18,metalness:.5,roughness:.3}));packageTop.position.y=-.01;root.add(packageTop);
+for(let i=0;i<18;i++){for(const side of [-1,1]){const pin=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.07),metal);pin.position.set(-2.35+i*.276,-.12,side*2.19);root.add(pin)}}
+for(let i=0;i<14;i++){for(const side of [-1,1]){const pin=new THREE.Mesh(new THREE.BoxGeometry(.07,.1,.12),metal);pin.position.set(side*2.8,-.12,-1.75+i*.27);root.add(pin)}}
+const grid=new THREE.GridHelper(18,36,0x1d5268,0x153047);grid.position.y=-.52;scene.add(grid);
+const descriptions={
+core:['CPU cores','A CPU core fetches, decodes and executes instructions. Modern processors may contain multiple cores so they can work on different tasks at the same time.'],
+cache:['Cache','Cache is a small, fast memory close to the CPU cores. It keeps useful data and instructions nearby to reduce the need to access slower main memory.'],
+control:['Control unit','The control unit coordinates processor activity. It interprets instruction information and helps direct the movement of data and control signals.'],
+alu:['Arithmetic logic unit (ALU)','The ALU performs arithmetic operations, such as addition, and logical operations, such as comparisons and bitwise logic.'],
+bus:['Interconnect','The interconnect provides paths for data, addresses and control signals to move between processor blocks.']
+};
+let selected='core',auto=true,explode=0;const original={core:[-1.15,.3,-.65],cache:[1.25,.3,-.7],control:[-.05,.3,.72],alu:[1.45,.3,.78],bus:[-.05,.3,-.02]};
+function selectPart(id){if(!descriptions[id])return;selected=id;document.querySelectorAll('.component').forEach(b=>b.classList.toggle('active',b.dataset.part===id));document.getElementById('infoTitle').textContent=descriptions[id][0];document.getElementById('infoText').textContent=descriptions[id][1];Object.entries(parts).forEach(([key,g])=>g.children[0].material.emissiveIntensity=key===id?.42:.07)}
+document.querySelectorAll('.component').forEach(b=>b.addEventListener('click',()=>selectPart(b.dataset.part)));
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(parts).flatMap(g=>g.children),true);if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.part)obj=obj.parent;if(obj?.userData.part)selectPart(obj.userData.part)}});
+function applyExplode(v){explode=v;document.getElementById('explodeValue').textContent=v+'%';const t=v/100;dieGroup.position.y=t*.9;packageTop.position.y=-.01-t*.55;root.position.y=-t*.15;Object.entries(parts).forEach(([id,g])=>{const p=original[id];let lift=id==='core'?.65:id==='cache'?.95:id==='control'?1.2:id==='alu'?1.45:1.7;g.position.set(p[0],p[1]+t*lift,p[2])})}
+document.getElementById('explode').addEventListener('input',e=>applyExplode(Number(e.target.value)));
+document.getElementById('autoBtn').addEventListener('click',()=>{auto=!auto;document.getElementById('autoBtn').textContent=auto?'Ⅱ Pause rotation':'▶ Resume rotation'});
+document.getElementById('resetBtn').addEventListener('click',()=>{camera.position.set(7,6,8);controls.target.set(0,.35,0);controls.update();applyExplode(0);document.getElementById('explode').value=0;auto=true;document.getElementById('autoBtn').textContent='Ⅱ Pause rotation'});
+document.getElementById('topBtn').addEventListener('click',()=>{camera.position.set(0,10,.01);controls.target.set(0,.35,0);controls.update()});
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
+function animate(){requestAnimationFrame(animate);if(auto&&!controls.enabled===false)root.rotation.y+=.0025;controls.update();renderer.render(scene,camera)}animate();
+selectPart('core');
+</script>
+</body>
+</html>
