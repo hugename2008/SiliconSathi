@@ -112,29 +112,7 @@ body{padding-left:224px!important}
 @media(max-width:760px){.ss-global-nav{position:sticky;top:0;bottom:auto;width:100%;height:auto;padding:8px;flex-direction:row;overflow-x:auto;align-items:center}.ss-global-nav a{white-space:nowrap;min-height:40px}.ss-global-nav .ss-nav-brand{margin:0 8px 0 0}body{padding-left:0!important}.wrap{padding-top:12px!important}}
 </style>
 
-<style id="ss-final-contrast">
-/* Text on transparent/dark surfaces is white across every lab section. */
-body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span,button,output) {
-  color:#FFFFFF !important;
-}
-/* Form controls and their option lists remain readable on dark controls. */
-body :is(input,select,textarea) { color:#FFFFFF !important; caret-color:#FFFFFF !important; }
-body :is(input,select,textarea)::placeholder { color:#CBD5E1 !important; opacity:1; }
-/* Keep selected/hovered lavender controls legible: dark purple on lavender. */
-body :is(.component:hover,.component.active,.pipe-step:hover,.pipe-step.active,.pipe-step.done,.btn:hover,.back:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active) {
-  background:#E9DDF5 !important; color:#352447 !important; border-color:#6366F1 !important;
-}
-body :is(.component:hover,.component.active,.pipe-step:hover,.pipe-step.active,.pipe-step.done,.btn:hover,.back:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active) * {
-  color:#352447 !important;
-}
-/* Lavender information surfaces use purple ink, never white. */
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) {
-  color:#352447 !important;
-}
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) * {
-  color:#352447 !important;
-}
-</style>
+
 <style id="ss-lavender-tile-ink">
 /* Default component and pipeline tiles have lavender fills, so use purple ink. */
 .component,.component *,.pipe-step,.pipe-step *{color:#352447!important}
@@ -174,6 +152,7 @@ body :is(.status,.feedback,.online-indicator,.footer-dot) { color:#22C55E !impor
 body :is(a,.link) { color:#FFFFFF !important; }
 body :is(a,.link):hover { color:#FFFFFF !important; }
 </style>
+<style id="ss-final-contrast">html body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span,.muted,.tip,.footer-note,.pipeline-status,.memory-status){color:#FFFFFF!important}html body :is(.control,.info,.component,.pipe-step,.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),html body :is(.control,.info,.component,.pipe-step,.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) *{color:#4F46E5!important}html body .info h3,html body .component strong,html body .control label{color:#352447!important}html body :is(.btn,.back){color:#FFFFFF!important}html body :is(.btn,.back):hover,html body .component:hover,html body .component.active{background:#E9DDF5!important;color:#4F46E5!important}html body :is(.btn,.back):hover *,html body .component:hover *,html body .component.active *{color:#4F46E5!important}html body .stage-hint,html body .stage-title{color:#FFFFFF!important}</style>
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
