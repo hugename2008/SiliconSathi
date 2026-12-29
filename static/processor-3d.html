@@ -111,7 +111,17 @@ body{padding-left:224px!important}
 .wrap{max-width:1200px!important}
 @media(max-width:760px){.ss-global-nav{position:sticky;top:0;bottom:auto;width:100%;height:auto;padding:8px;flex-direction:row;overflow-x:auto;align-items:center}.ss-global-nav a{white-space:nowrap;min-height:40px}.ss-global-nav .ss-nav-brand{margin:0 8px 0 0}body{padding-left:0!important}.wrap{padding-top:12px!important}}
 </style>
-</head>
+<style>
+/* ===== Text contrast rule: white on non-lavender surfaces ===== */
+:root { --ss-text-on-dark:#FFFFFF; --ss-text-on-lavender:#27213A; }
+body { color:var(--ss-text-on-dark) !important; }
+body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span) { color:var(--ss-text-on-dark); }
+body :is(button,input,select,textarea,option) { color:var(--ss-text-on-dark); }
+body :is(input,select,textarea) { caret-color:#FFFFFF; }
+body :is(a,button):hover { color:#FFFFFF; }
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) { color:var(--ss-text-on-lavender) !important; }
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption) { color:var(--ss-text-on-lavender) !important; }
+</style></head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
