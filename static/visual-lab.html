@@ -241,6 +241,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  const header=document.querySelector('header.top');if(header)header.remove();
 });
 </script>
+
+<style id="ss-violet-sidebar-dashboard-brand">
+/* One shared dashboard-style identity and a persistent violet left rail. */
+.brand{color:#FFFFFF!important}
+.brand>span:first-of-type{color:#38BDF8!important}
+.brand>span[style]{color:#94A3B8!important}
+header nav{display:none!important}
+#ss-left-rail{position:fixed;z-index:10000;inset:0 auto 0 0;width:268px;padding:28px 16px;background:linear-gradient(180deg,#17132f 0%,#111827 100%);border-right:1px solid #51418a;box-shadow:8px 0 32px #02061766;display:flex;flex-direction:column;gap:10px}
+#ss-left-rail .ss-rail-brand{display:block;padding:4px 12px 28px;color:#fff;text-decoration:none;font-size:21px;font-weight:850;letter-spacing:-.5px}
+#ss-left-rail .ss-rail-brand span{color:#38BDF8}
+#ss-left-rail a.ss-rail-link{display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 14px;border:1px solid transparent;border-radius:11px;color:#F8FAFC!important;background:transparent;text-decoration:none;font-weight:700;font-size:15px}
+#ss-left-rail a.ss-rail-link:hover{background:#31245b;border-color:#7864bd;color:#fff!important}
+#ss-left-rail a.ss-rail-link[aria-current=page]{background:linear-gradient(110deg,#5B21B6,#2563EB);border-color:#A78BFA;color:#fff!important;box-shadow:0 0 0 2px #8B5CF633,0 8px 24px #4c1d9566}
+#ss-left-rail a.ss-rail-link[aria-current=page]:before{content:"";width:7px;height:7px;border-radius:50%;background:#7DD3FC;flex:none}
+.wrap{width:calc(100% - 268px)!important;max-width:none!important;margin:0 0 0 268px!important}
+body{overflow-x:hidden}
+@media(max-width:760px){#ss-left-rail{width:190px;padding:18px 10px}#ss-left-rail .ss-rail-brand{font-size:17px;padding:4px 8px 20px}#ss-left-rail a.ss-rail-link{font-size:13px;padding:10px 9px}.wrap{width:calc(100% - 190px)!important;margin-left:190px!important;padding-left:12px!important;padding-right:12px!important}}
+/* Text stays white on dark surfaces; lavender surfaces use dark violet. */
+#ss-left-rail *{color:#F8FAFC}
+
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
@@ -295,4 +315,19 @@ function updateCmos(){let g=document.getElementById("cmosFunction").value,a=+doc
 const chipDescriptions={control:"The control unit coordinates instruction execution and sends control signals to other processor blocks.",alu:"The arithmetic logic unit performs arithmetic and Boolean operations on data.",register:"Registers are small, fast storage locations that hold operands, addresses and intermediate results.",cache:"Cache is a small, fast memory that keeps recently or frequently used data close to the processor.",bus:"The interconnect carries data, addresses and control information between processor components."};
 document.querySelectorAll("[data-chip]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-chip]").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("chipInfo").textContent=chipDescriptions[b.dataset.chip]}));
 document.getElementById("askAI").addEventListener("click",async()=>{let out=document.getElementById("aiResult"),experiment=document.getElementById("aiExperiment").value.trim(),observation=document.getElementById("aiObservation").value.trim();if(!observation){out.textContent="Please describe what you observed first.";return}let token=null;for(let i=0;i<localStorage.length;i++){let key=localStorage.key(i);if(key&&key.startsWith("sb-")&&key.endsWith("-auth-token")){try{let value=JSON.parse(localStorage.getItem(key));token=value.access_token||value.currentSession?.access_token;if(token)break}catch(e){}}}if(!token){out.textContent="Please sign in to SiliconSathi in this browser, then reopen the Visual Lab.";return}out.textContent="Asking SiliconSathi…";try{let response=await fetch("/api/visual-lab/explain",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({experiment,observation,language:document.getElementById("aiLanguage").value})});let data=await response.json();out.textContent=response.ok?data.explanation:(data.error||"Explanation request failed.")}catch(e){out.textContent="Could not reach SiliconSathi. Please try again."}});
-</script></body></html>
+</script>
+<script id="ss-build-left-rail">
+document.addEventListener('DOMContentLoaded',()=>{
+ const rail=document.createElement('aside');rail.id='ss-left-rail';rail.setAttribute('aria-label','Main navigation');
+ rail.innerHTML='<a class="ss-rail-brand" href="/">✦ Silicon<span>Sathi</span></a>'+
+ '<a class="ss-rail-link" href="/">AI Tutor</a>'+
+ '<a class="ss-rail-link" href="/static/visual-lab.html">Visual Lab</a>'+
+ '<a class="ss-rail-link" href="/static/processor-3d.html">3D Processor</a>'+
+ '<a class="ss-rail-link" href="/static/design-universe.html">Design Universe</a>';
+ const current='/static/visual-lab.html';
+ rail.querySelectorAll('a.ss-rail-link').forEach(a=>{if(a.getAttribute('href')===current){a.setAttribute('aria-current','page');a.setAttribute('aria-label',a.textContent+' (current page)')}});
+ document.body.prepend(rail);
+ const topNav=document.querySelector('header nav');if(topNav)topNav.remove();
+});
+</script>
+</body></html>
