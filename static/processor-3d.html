@@ -130,6 +130,26 @@ document.getElementById('topBtn').addEventListener('click',()=>{camera.position.
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const elapsed=clock.getElapsedTime();if(auto&&controls.enabled)root.rotation.y+=.0025;if(flowRunning){flowDots.forEach(item=>{const t=(elapsed*.34+item.offset)%1;item.dot.position.copy(item.path[0]).lerp(item.path[1],t)})}controls.update();renderer.render(scene,camera)}animate();
+
+const pipelineStages=[{name:'Fetch',part:'cache',detail:'The instruction is retrieved and brought into the processor.'},{name:'Decode',part:'control',detail:'The control unit interprets the instruction and identifies the required operation.'},{name:'Execute',part:'alu',detail:'The ALU or another execution unit performs the operation.'},{name:'Write back',part:'core',detail:'The result is written to its destination register.'}];
+let pipelineIndex=-1,pipelineTimer=null;
+function renderPipeline(){document.querySelectorAll('.pipe-step').forEach((el,i)=>{el.classList.toggle('active',i===pipelineIndex);el.classList.toggle('done',i<pipelineIndex)});document.getElementById('pipelineFill').style.width=((pipelineIndex+1)/4*100)+'%';if(pipelineIndex<0){document.getElementById('pipelineStatus').textContent='Ready. Press Play to begin the instruction journey.';return}const s=pipelineStages[pipelineIndex];document.getElementById('pipelineStatus').textContent='Stage '+(pipelineIndex+1)+' / 4 — '+s.name+': '+s.detail;selectPart(s.part)}
+function stopPipeline(){if(pipelineTimer){clearInterval(pipelineTimer);pipelineTimer=null}document.getElementById('pipelinePlay').textContent='▶ Play timeline'}
+function advancePipeline(){if(pipelineIndex>=3){stopPipeline();return}pipelineIndex++;renderPipeline();if(pipelineIndex===3)stopPipeline()}
+function resetPipeline(){stopPipeline();pipelineIndex=-1;renderPipeline()}
+document.getElementById('pipelineNext').addEventListener('click',()=>{stopPipeline();if(pipelineIndex>=3)pipelineIndex=-1;advancePipeline()});
+document.getElementById('pipelineReset').addEventListener('click',resetPipeline);
+document.getElementById('pipelinePlay').addEventListener('click',()=>{if(pipelineTimer){stopPipeline();return}if(pipelineIndex>=3)pipelineIndex=-1;advancePipeline();if(pipelineIndex<3){document.getElementById('pipelinePlay').textContent='Ⅱ Pause timeline';pipelineTimer=setInterval(()=>{if(pipelineIndex>=3){stopPipeline();return}advancePipeline()},1150)}});
+const memoryLevels=[{id:'registers',name:'Registers',text:'Registers are tiny storage locations inside a CPU core. Instructions can access them directly during execution.'},{id:'cache',name:'Cache',text:'Cache keeps copies of recently or frequently used data close to the CPU. A cache hit can avoid a trip to main memory.'},{id:'ram',name:'Main memory (RAM)',text:'RAM holds the programs and data currently in use. It offers much more capacity than cache, but access generally takes longer.'},{id:'storage',name:'Storage',text:'SSD or other persistent storage keeps data when power is off. It has much larger capacity, but is generally slower to access than RAM.'}];
+let memoryIndex=0,memoryTimer=null;
+function renderMemory(){const m=memoryLevels[memoryIndex];document.querySelectorAll('.memory-layer').forEach((el,i)=>el.classList.toggle('active',i===memoryIndex));document.getElementById('memoryTitle').textContent=m.name;document.getElementById('memoryText').textContent=m.text;document.querySelectorAll('#memoryFlow span').forEach((el,i)=>el.classList.toggle('current',i===memoryIndex))}
+function stopMemory(){if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null}document.getElementById('memoryPlay').textContent='▶ Simulate data access'}
+function resetMemory(){stopMemory();memoryIndex=0;renderMemory();document.getElementById('memoryStatus').textContent='Ready. Start at the CPU registers and follow the hierarchy.'}
+document.querySelectorAll('.memory-layer').forEach((el,i)=>el.addEventListener('click',()=>{stopMemory();memoryIndex=i;renderMemory();document.getElementById('memoryStatus').textContent='Selected '+memoryLevels[i].name+'. '+memoryLevels[i].text}));
+document.getElementById('memoryReset').addEventListener('click',resetMemory);
+document.getElementById('memoryPlay').addEventListener('click',()=>{if(memoryTimer){stopMemory();return}memoryIndex=0;renderMemory();document.getElementById('memoryStatus').textContent='Following a conceptual access path from the CPU outward.';document.getElementById('memoryPlay').textContent='Ⅱ Pause journey';memoryTimer=setInterval(()=>{if(memoryIndex>=3){stopMemory();document.getElementById('memoryStatus').textContent='Journey complete. Systems use this hierarchy to balance speed, capacity and cost.';return}memoryIndex++;renderMemory();document.getElementById('memoryStatus').textContent='Now exploring '+memoryLevels[memoryIndex].name+'. '+memoryLevels[memoryIndex].text},1250)});
+renderMemory();
+
 selectPart('core');
 </script>
 </body>
