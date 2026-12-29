@@ -135,6 +135,11 @@ body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-sur
   color:#352447 !important;
 }
 </style>
+<style id="ss-lavender-tile-ink">
+/* Default component and pipeline tiles have lavender fills, so use purple ink. */
+.component,.component *,.pipe-step,.pipe-step *{color:#352447!important}
+.component:hover,.component.active,.pipe-step:hover,.pipe-step.active,.pipe-step.done,.component:hover *,.component.active *,.pipe-step:hover *,.pipe-step.active *,.pipe-step.done *{color:#352447!important}
+</style>
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
