@@ -216,6 +216,15 @@ tr.active{background:rgba(8,125,219,.25)!important}
 input,textarea,select{color:#FFFFFF!important;background:#0B1729!important;border-color:#38BDF8!important}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:#38BDF8!important}
 </style>
+<style id="ss-nmos-logic-background-correction">
+/* Actual NMOS/PMOS comparison section in the current page markup. */
+#mos-lab .stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,rgba(0,145,255,.58),rgba(3,18,39,.94) 68%)!important;border-color:#38BDF8!important}
+#mos-lab .stage:before{content:"";position:absolute;left:8%;right:8%;top:48%;height:7px;border-radius:8px;background:linear-gradient(90deg,transparent,#38BDF8,#7DD3FC,#38BDF8,transparent);box-shadow:0 0 28px #0EA5E9;pointer-events:none}
+#mos-lab .stage .node{position:relative;z-index:1}
+#mos-lab .stage p{position:relative;z-index:1;color:#FFFFFF!important}
+#logic .stage{background:radial-gradient(circle at center,rgba(0,145,255,.46),rgba(2,10,23,.96) 70%)!important}
+#logic .gate{background:#087DDB!important;color:#FFFFFF!important;border-color:#7DD3FC!important;box-shadow:0 0 28px rgba(14,165,233,.45)!important}
+</style>
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
