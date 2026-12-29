@@ -2547,3 +2547,16 @@ body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,fig
 body :is(input,select,textarea) { color:#FFFFFF !important; caret-color:#FFFFFF !important; }
 body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),
 body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption,button) { color:#27213A !important; }
+
+
+/* Contrast refinement: dark text on lavender; white history labels on dark history rows. */
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,th,td,figcaption) {
+ color:#27213A !important;
+}
+body :is(.history-item,.history-open,.history-item button,.history-item a,.history-list .history-item,.history-list button) {
+ color:#FFFFFF !important;
+}
+body :is(.history-item,.history-open,.history-item button,.history-item a) :is(span,small,strong) {
+ color:#FFFFFF !important;
+}
