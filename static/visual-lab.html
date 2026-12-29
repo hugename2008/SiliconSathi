@@ -27,6 +27,41 @@ a{color:#00E5FF!important}.brand span{color:#8B5CF6!important}
 .explain{background:#17233A!important;color:#F8FAFC!important}
 input[type=range]{accent-color:#8B5CF6!important}
 svg text{fill:#F8FAFC!important}
+
+
+/* Approved SiliconSathi theme: Visual Lab stays black */
+:root { color-scheme: dark; --bg:#000000; --panel:#E9DDF5; --line:#CBD5E1; --text:#27272A; --muted:#7E6A9E; --cyan:#7C3AED; --green:#059669; }
+html, body { background:#000000 !important; color:#F8F5FC !important; }
+.wrap { background:transparent !important; }
+.brand { color:#FFFFFF !important; }
+.brand span, a { color:#C4A7FF !important; }
+.intro h1, .panel h2, .panel h3 { color:#FFFFFF !important; }
+.muted { color:#C8B7D9 !important; }
+.panel, .challenge { background:#E9DDF5 !important; color:#27272A !important; border-color:#CBD5E1 !important; }
+.panel p, .panel label, .panel strong, .panel b, .challenge { color:#27272A; }
+.panel .muted, .panel .explain { color:#7E6A9E !important; }
+.stage { background:#000000 !important; border-color:#7C3AED !important; color:#F8F5FC !important; }
+.node { color:#27272A !important; background:#E9DDF5 !important; border-color:#CBD5E1 !important; }
+.node.on, .feedback { color:#059669 !important; border-color:#059669 !important; }
+.gate { color:#E9DDF5 !important; border-color:#7C3AED !important; }
+.wire { background:#7E6A9E !important; }
+.wire.on { background:#059669 !important; }
+.explain { background:#F3EEFF !important; color:#514168 !important; }
+table { color:#27272A !important; }
+td, th { border-color:#CBD5E1 !important; }
+th { color:#51218A !important; background:#DDD0ED !important; }
+tr.active { background:#F3EEFF !important; }
+.back, .tab, .btn, select {
+  background:#E9DDF5 !important; color:#352447 !important; border-color:#CBD5E1 !important;
+}
+.tab[aria-selected=true], .tab.active, .btn.primary {
+  background:#7C3AED !important; color:#FFFFFF !important; border-color:#7C3AED !important;
+}
+input, select { accent-color:#7C3AED; }
+input[type=range] { accent-color:#7C3AED !important; }
+svg text { fill:#E9DDF5 !important; }
+button:hover, .back:hover, a:hover { border-color:#EAB308 !important; }
+
 </style></head><body><main class="wrap"><header><div class="brand">✦ Silicon<span>Sathi</span> / Visual Lab</div><nav aria-label="Explore SiliconSathi"><a class="back" href="/">AI Tutor</a><a class="back" href="/static/processor-3d.html">3D Processor</a><a class="back" href="/static/design-universe.html">Design Universe</a></nav></header><section class="intro"><div class="muted">INTERACTIVE LEARNING</div><h1>Explore circuits by seeing how they work.</h1><p class="muted">Change inputs, observe circuit states, and practise digital-electronics fundamentals.</p></section>
 <nav class="tabs"><button class="tab" data-tab="logic" aria-selected="true">Logic gates</button><button class="tab" data-tab="transistor" aria-selected="false">Transistor</button><button class="tab" data-tab="cmos" aria-selected="false">CMOS inverter</button><button class="tab" data-tab="challenge" aria-selected="false">Challenges</button></nav>
 <section id="logic" class="panel"><h2>Logic-gate playground</h2><p class="muted">Choose a gate and toggle its binary inputs.</p><div class="layout"><div class="stage"><div class="circuit"><div><div class="node" id="aNode">A = 0</div><div class="node" id="bNode" style="margin-top:12px">B = 0</div></div><div class="wire" id="inWire"></div><div class="gate" id="gateShape">AND</div><div class="wire" id="outWire"></div><div class="node" id="outNode">Y = 0</div></div></div><div><label>Gate <select id="gateType"><option>AND</option><option>OR</option><option>XOR</option><option>NAND</option><option>NOR</option><option>XNOR</option></select></label><div class="controls"><label><input type="checkbox" id="inputA"> Input A</label><label><input type="checkbox" id="inputB"> Input B</label></div><p class="explain" id="gateExplain"></p></div></div><table><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody id="truthBody"></tbody></table></section>
