@@ -85,7 +85,22 @@ tr.active{background:#1E293B!important}
 button:disabled{opacity:.65!important}
 @media(max-width:700px){.wrap{padding:18px 14px 40px}.panel{padding:16px!important}.tabs{gap:7px}.tab,.btn,.back,select{font-size:14px!important}}
 
-</style></head><body><main class="wrap">
+
+.ss-global-nav{position:fixed;z-index:1000;left:0;top:0;bottom:0;width:224px;padding:22px 14px;display:flex;flex-direction:column;gap:7px;background:#111827;border-right:1px solid #1E293B;color:#F8FAFC}
+.ss-global-nav a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:8px;text-decoration:none;color:#E2E8F0!important;background:transparent!important;font-size:15px;font-weight:600}
+.ss-global-nav a:hover{background:#1E293B!important;color:#FFFFFF!important}
+.ss-global-nav .ss-nav-brand{font-size:19px;color:#FFFFFF!important;margin-bottom:20px}
+.ss-global-nav .ss-nav-brand span{color:#A5B4FC}
+body{padding-left:224px!important}
+.wrap{max-width:1200px!important}
+@media(max-width:760px){.ss-global-nav{position:sticky;top:0;bottom:auto;width:100%;height:auto;padding:8px;flex-direction:row;overflow-x:auto;align-items:center}.ss-global-nav a{white-space:nowrap;min-height:40px}.ss-global-nav .ss-nav-brand{margin:0 8px 0 0}body{padding-left:0!important}.wrap{padding-top:12px!important}}
+</style></head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
+<a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
+<a href="/" aria-label="AI Tutor">AI Tutor</a>
+<a href="/static/visual-lab.html" aria-label="Visual Lab">Visual Lab</a>
+<a href="/static/processor-3d.html" aria-label="3D Processor Studio">3D Processor</a>
+<a href="/static/design-universe.html" aria-label="Design Universe">Design Universe</a>
+</aside><main class="wrap">
 <header class="top"><div class="brand">✦ Silicon<span>Sathi</span> <span style="color:#90a5ba;font-size:12px;font-weight:500">/ Design Universe</span></div><nav aria-label="Explore SiliconSathi" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/">AI Tutor</a><a class="btn" href="/static/visual-lab.html">Visual Lab</a><a class="btn" href="/static/processor-3d.html">3D Processor</a></nav></header>
 <section class="hero"><div class="eyebrow">FROM SILICON TO SYSTEMS</div><h1>Explore how a chip <span style="color:var(--cyan)">comes to life.</span></h1><p class="muted">Seven connected interactive learning labs: fabrication, transistor physics, logic, VLSI flow, verification and guided challenges.</p></section>
 <nav class="tabs" aria-label="Learning labs"><button class="tab" data-tab="fab" aria-selected="true">01 · Fabrication</button><button class="tab" data-tab="trans" aria-selected="false">02 · Transistors</button><button class="tab" data-tab="logiclab" aria-selected="false">03 · Logic design</button><button class="tab" data-tab="vlsi" aria-selected="false">04 · VLSI flow</button><button class="tab" data-tab="verify" aria-selected="false">05 · Verification</button><button class="tab" data-tab="challenge" aria-selected="false">06 · Challenges</button><button class="tab" data-tab="map" aria-selected="false">07 · Chip system</button></nav>
