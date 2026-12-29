@@ -360,6 +360,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.dispatchEvent(new Event('resize'));
 });
 </script>
+
+<style id="ss-violet-sidebar-dashboard-brand">
+/* One shared dashboard-style identity and a persistent violet left rail. */
+.brand{color:#FFFFFF!important}
+.brand>span:first-of-type{color:#38BDF8!important}
+.brand>span[style]{color:#94A3B8!important}
+header nav{display:none!important}
+#ss-left-rail{position:fixed;z-index:10000;inset:0 auto 0 0;width:268px;padding:28px 16px;background:linear-gradient(180deg,#17132f 0%,#111827 100%);border-right:1px solid #51418a;box-shadow:8px 0 32px #02061766;display:flex;flex-direction:column;gap:10px}
+#ss-left-rail .ss-rail-brand{display:block;padding:4px 12px 28px;color:#fff;text-decoration:none;font-size:21px;font-weight:850;letter-spacing:-.5px}
+#ss-left-rail .ss-rail-brand span{color:#38BDF8}
+#ss-left-rail a.ss-rail-link{display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 14px;border:1px solid transparent;border-radius:11px;color:#F8FAFC!important;background:transparent;text-decoration:none;font-weight:700;font-size:15px}
+#ss-left-rail a.ss-rail-link:hover{background:#31245b;border-color:#7864bd;color:#fff!important}
+#ss-left-rail a.ss-rail-link[aria-current=page]{background:linear-gradient(110deg,#5B21B6,#2563EB);border-color:#A78BFA;color:#fff!important;box-shadow:0 0 0 2px #8B5CF633,0 8px 24px #4c1d9566}
+#ss-left-rail a.ss-rail-link[aria-current=page]:before{content:"";width:7px;height:7px;border-radius:50%;background:#7DD3FC;flex:none}
+.wrap{width:calc(100% - 268px)!important;max-width:none!important;margin:0 0 0 268px!important}
+body{overflow-x:hidden}
+@media(max-width:760px){#ss-left-rail{width:190px;padding:18px 10px}#ss-left-rail .ss-rail-brand{font-size:17px;padding:4px 8px 20px}#ss-left-rail a.ss-rail-link{font-size:13px;padding:10px 9px}.wrap{width:calc(100% - 190px)!important;margin-left:190px!important;padding-left:12px!important;padding-right:12px!important}}
+/* Text stays white on dark surfaces; lavender surfaces use dark violet. */
+#ss-left-rail *{color:#F8FAFC}
+
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
@@ -500,6 +520,21 @@ document.getElementById('memoryPlay').addEventListener('click',()=>{if(memoryTim
 renderMemory();
 
 selectPart('core');
+</script>
+
+<script id="ss-build-left-rail">
+document.addEventListener('DOMContentLoaded',()=>{
+ const rail=document.createElement('aside');rail.id='ss-left-rail';rail.setAttribute('aria-label','Main navigation');
+ rail.innerHTML='<a class="ss-rail-brand" href="/">✦ Silicon<span>Sathi</span></a>'+
+ '<a class="ss-rail-link" href="/">AI Tutor</a>'+
+ '<a class="ss-rail-link" href="/static/visual-lab.html">Visual Lab</a>'+
+ '<a class="ss-rail-link" href="/static/processor-3d.html">3D Processor</a>'+
+ '<a class="ss-rail-link" href="/static/design-universe.html">Design Universe</a>';
+ const current='/static/processor-3d.html';
+ rail.querySelectorAll('a.ss-rail-link').forEach(a=>{if(a.getAttribute('href')===current){a.setAttribute('aria-current','page');a.setAttribute('aria-label',a.textContent+' (current page)')}});
+ document.body.prepend(rail);
+ const topNav=document.querySelector('header nav');if(topNav)topNav.remove();
+});
 </script>
 </body>
 </html>
