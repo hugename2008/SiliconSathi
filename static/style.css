@@ -2174,3 +2174,202 @@ button.primary, .primary-btn, .send-btn {
 @media (prefers-reduced-motion: reduce) {
   .chip-stage *, .welcome-icon, .brand-icon { animation: none !important; transition: none !important; }
 }
+
+
+
+
+/* =========================================================
+   SILICONSATHI ACCESSIBLE PALETTE — LIGHT / DARK
+   Shared design tokens and readable type scale
+========================================================= */
+:root {
+  color-scheme: light;
+  --ss-bg: #F8FAFC;
+  --ss-surface: #FFFFFF;
+  --ss-accent: #4F46E5;
+  --ss-accent-hover: #4338CA;
+  --ss-secondary: #0D9488;
+  --ss-secondary-hover: #0F766E;
+  --ss-text: #0F172A;
+  --ss-muted: #475569;
+  --ss-border: #E2E8F0;
+  --ss-success: #16A34A;
+  --ss-warning: #D97706;
+  --ss-error: #DC2626;
+  --ss-info: #0284C7;
+  --background: var(--ss-bg);
+  --sidebar: var(--ss-surface);
+  --panel: var(--ss-surface);
+  --panel-light: #F1F5F9;
+  --border: var(--ss-border);
+  --text: var(--ss-text);
+  --muted: var(--ss-muted);
+  --subtle: #475569;
+  --cyan: var(--ss-accent);
+  --cyan-light: #6366F1;
+  --purple: var(--ss-secondary);
+  --green: var(--ss-success);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ss-bg: #0B0F19;
+    --ss-surface: #111827;
+    --ss-accent: #6366F1;
+    --ss-accent-hover: #818CF8;
+    --ss-secondary: #2DD4BF;
+    --ss-secondary-hover: #5EEAD4;
+    --ss-text: #F8FAFC;
+    --ss-muted: #94A3B8;
+    --ss-border: #1E293B;
+    --ss-success: #22C55E;
+    --ss-warning: #F59E0B;
+    --ss-error: #EF4444;
+    --ss-info: #38BDF8;
+    --background: var(--ss-bg);
+    --sidebar: var(--ss-surface);
+    --panel: var(--ss-surface);
+    --panel-light: #1E293B;
+    --border: var(--ss-border);
+    --text: var(--ss-text);
+    --muted: var(--ss-muted);
+    --subtle: #94A3B8;
+    --cyan: var(--ss-accent);
+    --cyan-light: #818CF8;
+    --purple: var(--ss-secondary);
+    --green: var(--ss-success);
+  }
+}
+
+/* Main canvas, navigation, panels and form controls */
+html, body { background: var(--ss-bg) !important; color: var(--ss-text) !important; }
+body { font-size: 15px; line-height: 1.6; }
+.app-shell, .main-area, .chat-panel, .messages { background: var(--ss-bg) !important; color: var(--ss-text) !important; }
+.sidebar, .settings-panel, .auth-card, .prompt-card, .composer,
+.settings-content, .settings-header, .settings-footer {
+  background: var(--ss-surface) !important;
+  color: var(--ss-text) !important;
+  border-color: var(--ss-border) !important;
+}
+.topbar { background: var(--ss-surface) !important; border-color: var(--ss-border) !important; }
+.topbar-left, .topbar-subtitle, .secure-label, .section-heading,
+.account-info strong, .setting-label, .settings-header h2,
+.prompt-text strong, .welcome-screen h2, .auth-heading h2 {
+  color: var(--ss-text) !important;
+}
+.sidebar .brand p, .account-info span, .setting-description,
+.settings-header p, .welcome-description, .prompt-text small,
+.history-empty, .composer-note, .auth-heading p {
+  color: var(--ss-muted) !important;
+}
+a, .history-item.active .history-open, .topic-links button:hover,
+.welcome-eyebrow, .welcome-screen h2 span, .brand h1 span,
+.message-content a { color: var(--ss-accent) !important; }
+.topic-links button, .history-open, .history-delete, .logout-button {
+  color: var(--ss-muted) !important;
+}
+.topic-links button:hover, .history-item:hover, .history-item.active {
+  background: color-mix(in srgb, var(--ss-accent) 10%, var(--ss-surface)) !important;
+}
+.prompt-card:hover { border-color: var(--ss-accent) !important; }
+.message-content, .ai-message .message-content {
+  color: var(--ss-text) !important;
+  background: var(--ss-surface) !important;
+  border-color: var(--ss-border) !important;
+}
+.user-message .message-content {
+  color: #FFFFFF !important;
+  background: var(--ss-accent) !important;
+  border-color: var(--ss-accent) !important;
+}
+.message-content h1, .message-content h2, .message-content h3,
+.message-content h4, .message-content strong { color: var(--ss-text) !important; }
+.message-content blockquote { color: var(--ss-muted) !important; background: var(--ss-bg) !important; border-color: var(--ss-secondary) !important; }
+.message-content code { color: var(--ss-text) !important; background: var(--ss-bg) !important; }
+.message-content pre { background: #0B0F19 !important; color: #F8FAFC !important; }
+.message-content pre code { color: #F8FAFC !important; }
+.message-content th { color: var(--ss-text) !important; background: var(--ss-bg) !important; }
+.message-content th, .message-content td { border-color: var(--ss-border) !important; }
+.composer textarea, .form-group input, input, textarea, select {
+  color: var(--ss-text);
+}
+.composer textarea::placeholder, input::placeholder, textarea::placeholder {
+  color: var(--ss-muted) !important; opacity: 1;
+}
+.composer { border-color: var(--ss-border) !important; }
+.composer:focus-within, input:focus, textarea:focus, select:focus {
+  border-color: var(--ss-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ss-accent) 22%, transparent) !important;
+}
+button, .primary-button, .new-chat-button, .send-button, .auth-submit,
+button.primary, .primary-btn, .send-btn {
+  background: var(--ss-accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--ss-accent) !important;
+}
+button:hover, .primary-button:hover, .new-chat-button:hover, .send-button:hover {
+  background: var(--ss-accent-hover) !important;
+}
+.secondary-button, .mic-button {
+  background: var(--ss-surface) !important;
+  color: var(--ss-secondary) !important;
+  border: 1px solid var(--ss-border) !important;
+}
+.online-indicator, .footer-dot { background: var(--ss-success) !important; }
+.auth-message { color: var(--ss-success) !important; }
+.auth-message.error { color: var(--ss-error) !important; }
+.status, .info, .information { color: var(--ss-info); }
+.warning, .pending { color: var(--ss-warning); }
+.error, .form-error { color: var(--ss-error); }
+.success, .valid { color: var(--ss-success); }
+
+/* Legibility pass: navigation and previously tiny supporting text */
+.sidebar .brand h1 { font-size: 19px !important; }
+.sidebar .brand p { font-size: 11px !important; letter-spacing: .7px !important; }
+.new-chat-button, .topic-links button { font-size: 15px !important; }
+.history-open { font-size: 14px !important; line-height: 1.45; }
+.section-heading { font-size: 12px !important; letter-spacing: .8px !important; }
+.account-info strong { font-size: 14px !important; }
+.account-info span { font-size: 12px !important; }
+.topbar-left { font-size: 13px !important; letter-spacing: .7px !important; }
+.secure-label { font-size: 12px !important; }
+.setting-label { font-size: 15px !important; }
+.setting-description, .settings-header p { font-size: 13px !important; line-height: 1.55; }
+.settings-header h2 { font-size: 18px !important; }
+.voice-language-card strong, .language-detection-card strong,
+.voice-feature strong, .tip-card strong { font-size: 14px !important; }
+.voice-language-card small, .language-detection-card small,
+.voice-feature small, .tip-card p { font-size: 13px !important; line-height: 1.5; }
+.welcome-eyebrow { font-size: 12px !important; }
+.welcome-description { font-size: 15px !important; line-height: 1.7; }
+.prompt-text strong { font-size: 15px !important; }
+.prompt-text small { font-size: 13px !important; }
+.message-content { font-size: 15px !important; line-height: 1.75; }
+.message-content code { font-size: 13px !important; }
+.speak-button, .composer-note, .voice-status { font-size: 12px !important; }
+.composer textarea { font-size: 16px !important; }
+.form-group label { font-size: 14px !important; color: var(--ss-text) !important; }
+.form-group input, .auth-switch { font-size: 15px !important; }
+.auth-footer { font-size: 12px !important; color: var(--ss-muted) !important; }
+
+/* Explicit, comfortably-sized and visible native controls */
+input[type="checkbox"], input[type="radio"] {
+  width: 18px; height: 18px; accent-color: var(--ss-accent);
+  vertical-align: middle; cursor: pointer;
+}
+input[type="range"] { accent-color: var(--ss-accent); }
+label { color: var(--ss-text); }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--ss-secondary) !important;
+  outline-offset: 3px !important;
+}
+::selection { background: var(--ss-accent) !important; color: #FFFFFF !important; }
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 220px minmax(0,1fr) !important; }
+}
+@media (max-width: 700px) {
+  .app-shell { grid-template-columns: minmax(0,1fr) !important; }
+  .sidebar { max-height: none; }
+  .topbar { padding-inline: 16px; }
+  .messages { padding: 24px 5%; }
+}
