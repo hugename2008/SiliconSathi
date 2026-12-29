@@ -165,6 +165,31 @@ th{background:#12345A!important}
 tr.pass{color:#4ADE80!important}
 @media(max-width:720px){.wafer{width:230px!important;height:230px!important}}
 </style>
+
+<style id="ss-final-universe-contrast-v2">
+/* Current page marker in the persistent navigation. */
+.ss-global-nav a[aria-current="page"]{background:linear-gradient(100deg,#075985,#087DDB)!important;color:#FFFFFF!important;border:1px solid #38BDF8!important;box-shadow:0 0 0 2px rgba(56,189,248,.18),0 6px 20px rgba(14,165,233,.18)!important}
+.ss-global-nav a[aria-current="page"]:before{content:"●";color:#7DD3FC;margin-right:8px;font-size:10px}
+.ss-global-nav .ss-nav-brand span{color:#38BDF8!important}
+/* Strong, explicit contrast on the actual fabrication explanation tile. */
+html body .explain,html body .explain p,html body .explain b,html body .explain strong,html body .explain span{background:#EDE3FF!important;color:#30204D!important;font-weight:800!important}
+html body .panel .muted,html body .hero .muted,html body .footer{color:#FFFFFF!important}
+html body .eyebrow,html body .fabCount,html body #fabCount{color:#7DD3FC!important}
+html body .panel,html body .panel h2,html body .panel h3,html body .panel p:not(.explain),html body .panel small{color:#FFFFFF!important}
+html body .tab[aria-selected="true"],html body .tab.active{background:#EDE3FF!important;color:#30204D!important;font-weight:800!important;border:2px solid #38BDF8!important}
+html body .tab[aria-selected="true"] *,html body .tab.active *{color:#30204D!important}
+html body .wafer-label{color:#FFFFFF!important}
+html body .brand span:not(:last-child){color:#38BDF8!important}
+html body .brand span:last-child{color:#FFFFFF!important}
+</style>
+<script id="ss-universe-active-nav-v2">
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.ss-global-nav a[href]').forEach(a=>{
+  if(a.getAttribute('href')==='/static/design-universe.html')a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ });
+});
+</script>
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
