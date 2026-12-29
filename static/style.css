@@ -2560,3 +2560,9 @@ body :is(.history-item,.history-open,.history-item button,.history-item a,.histo
 body :is(.history-item,.history-open,.history-item button,.history-item a) :is(span,small,strong) {
  color:#FFFFFF !important;
 }
+
+/* Lavender surfaces use purple ink; dark history rows use white text. */
+:root{--ss-lavender-ink:#4F46E5;--ss-deep-lavender-ink:#352447}
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"],.settings-panel .voice-language-card,.settings-panel .language-detection-card,.settings-panel .tip-card,.topic-links .visual-lab-link) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,th,td,figcaption){color:#4F46E5!important}
+body :is(.history-item,.history-open,.history-item button,.history-item a,.history-list .history-item,.history-list button,.history-item span,.history-item small,.history-item strong){color:#FFFFFF!important}
+body :is(.history-item,.history-open,.history-item button,.history-item a){background:transparent!important}
