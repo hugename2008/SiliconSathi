@@ -2373,3 +2373,115 @@ label { color: var(--ss-text); }
   .topbar { padding-inline: 16px; }
   .messages { padding: 24px 5%; }
 }
+
+
+/* Contrast correction: sidebar lab links and language settings */
+@media (prefers-color-scheme: dark) {
+  .settings-panel .setting-label,
+  .settings-panel .setting-label span,
+  .settings-panel .setting-group > label,
+  .settings-panel .setting-description,
+  .settings-panel .settings-header h2,
+  .settings-panel .settings-header p {
+    color: #F8FAFC !important;
+    opacity: 1 !important;
+  }
+  .settings-panel .setting-description { color: #CBD5E1 !important; }
+  .settings-panel .setting-symbol { color: #818CF8 !important; }
+  .settings-panel .voice-language-card,
+  .settings-panel .language-detection-card,
+  .settings-panel .tip-card {
+    background: #111827 !important;
+    border: 1px solid #334155 !important;
+    color: #F8FAFC !important;
+    opacity: 1 !important;
+  }
+  .settings-panel .voice-language-card strong,
+  .settings-panel .language-detection-card strong,
+  .settings-panel .tip-card strong { color: #F8FAFC !important; }
+  .settings-panel .voice-language-card small,
+  .settings-panel .language-detection-card small,
+  .settings-panel .tip-card p { color: #CBD5E1 !important; }
+  .settings-panel .voice-language-icon {
+    background: #26345A !important;
+    color: #C7D2FE !important;
+  }
+  .settings-panel .language-check { color: #22C55E !important; }
+  .settings-panel .setting-group select {
+    background: #111827 !important;
+    color: #F8FAFC !important;
+    border-color: #475569 !important;
+  }
+  .settings-panel .setting-group select option {
+    background: #111827 !important;
+    color: #F8FAFC !important;
+  }
+}
+.topic-links .visual-lab-link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 12px !important;
+  border: 1px solid var(--ss-border, #1E293B) !important;
+  border-radius: 9px !important;
+  background: var(--ss-surface, #111827) !important;
+  color: var(--ss-text, #F8FAFC) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  text-decoration: none !important;
+  opacity: 1 !important;
+}
+.topic-links .visual-lab-link span {
+  color: var(--ss-secondary, #2DD4BF) !important;
+  font-size: 17px !important;
+  flex-shrink: 0;
+}
+.topic-links .visual-lab-link:hover,
+.topic-links .visual-lab-link:focus-visible {
+  background: color-mix(in srgb, var(--ss-accent, #6366F1) 16%, var(--ss-surface, #111827)) !important;
+  border-color: var(--ss-accent, #6366F1) !important;
+  color: var(--ss-text, #F8FAFC) !important;
+}
+@media (prefers-color-scheme: dark) {
+  .topic-links .visual-lab-link {
+    background: #111827 !important;
+    border-color: #334155 !important;
+    color: #F8FAFC !important;
+  }
+  .topic-links button {
+    color: #F8FAFC !important;
+    opacity: 1 !important;
+    font-size: 15px !important;
+  }
+  .topic-links button span { color: #2DD4BF !important; }
+  .topic-links button:hover {
+    background: #26345A !important;
+    color: #FFFFFF !important;
+  }
+}
+@media (prefers-color-scheme: light) {
+  .settings-panel .setting-label,
+  .settings-panel .setting-label span { color: #0F172A !important; }
+  .settings-panel .setting-description,
+  .settings-panel .voice-language-card small,
+  .settings-panel .language-detection-card small { color: #475569 !important; }
+  .settings-panel .voice-language-card,
+  .settings-panel .language-detection-card,
+  .settings-panel .tip-card {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #E2E8F0 !important;
+  }
+  .settings-panel .voice-language-card strong,
+  .settings-panel .language-detection-card strong,
+  .settings-panel .tip-card strong { color: #0F172A !important; }
+  .topic-links .visual-lab-link {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #E2E8F0 !important;
+  }
+  .topic-links button { color: #0F172A !important; }
+}
