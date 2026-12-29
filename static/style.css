@@ -1863,3 +1863,23 @@ button:disabled {
     .chip-core, .chip-node { animation: none !important; }
     .prompt-card { transition: none; }
 }
+
+/* =========================================
+   ACCESSIBILITY FINISHING
+========================================= */
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid var(--cyan-light);
+    outline-offset: 3px;
+}
+
+::selection {
+    color: #06121d;
+    background: var(--cyan-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within {
+        scroll-behavior: auto;
+    }
+}
