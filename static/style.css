@@ -2485,3 +2485,38 @@ label { color: var(--ss-text); }
   }
   .topic-links button { color: #0F172A !important; }
 }
+
+
+/* ===== SiliconSathi accessibility and navigation consistency pass ===== */
+:root {
+  --background:#0B0F19; --sidebar:#111827; --panel:#111827;
+  --panel-light:#1E293B; --border:#1E293B; --text:#F8FAFC;
+  --muted:#CBD5E1; --subtle:#94A3B8;
+  --cyan:#6366F1; --cyan-light:#818CF8; --purple:#6366F1; --green:#22C55E;
+}
+html { color-scheme:dark; }
+body { color:#F8FAFC; background:#0B0F19; font-size:16px; line-height:1.6; }
+.sidebar { background:#111827 !important; color:#F8FAFC !important; border-right:1px solid #1E293B !important; }
+.sidebar .brand h1,.sidebar .brand p,.section-heading,.account-info strong { color:#F8FAFC !important; }
+.section-heading { font-size:13px !important; letter-spacing:.04em; }
+.history-item,.history-item.active,.history-item:hover,
+.topic-links button,.topic-links button:hover,
+.history-open,.history-item.active .history-open {
+  background:transparent !important; color:#E2E8F0 !important;
+}
+.topic-links button,.history-open { font-size:15px !important; min-height:42px; }
+.topic-links button:hover,.history-item:hover { background:#1E293B !important; color:#FFFFFF !important; }
+.history-item.active { border-left:3px solid #6366F1; }
+.history-item.active .history-open { color:#FFFFFF !important; }
+.history-delete { color:#CBD5E1 !important; }
+.sidebar .muted,.account-info span,.history-empty { color:#CBD5E1 !important; font-size:13px !important; }
+.new-chat-button { background:#6366F1 !important; color:#FFFFFF !important; }
+button,input,select,textarea { font-size:15px; }
+label,.form-group label { color:#F8FAFC !important; font-size:15px !important; }
+input[type=checkbox],input[type=radio] { width:18px; height:18px; accent-color:#6366F1; }
+:where(a,button,input,select,textarea,[tabindex]):focus-visible {
+ outline:3px solid #2DD4BF !important; outline-offset:3px !important;
+}
+@media(max-width:900px) {
+ .app-shell { grid-template-columns:220px minmax(0,1fr) !important; }
+}
