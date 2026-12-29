@@ -140,6 +140,40 @@ body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-sur
 .component,.component *,.pipe-step,.pipe-step *{color:#352447!important}
 .component:hover,.component.active,.pipe-step:hover,.pipe-step.active,.pipe-step.done,.component:hover *,.component.active *,.pipe-step:hover *,.pipe-step.active *,.pipe-step.done *{color:#352447!important}
 </style>
+<style id="ss-white-on-dark-final">
+/* WHITE INK ON DARK OR TRANSPARENT SURFACES */
+html,body,.wrap,.top,.hero,.intro,.layout,.side,.toolbar,.controls,.footer,.footer-note {
+  color:#FFFFFF !important;
+}
+body :is(h1,h2,h3,h4,h5,h6,p,li,label,legend,small,strong,b,em,span,figcaption,th,td,summary) {
+  color:#FFFFFF !important;
+}
+/* Dark cards and non-filled controls retain white text. */
+body :is(.panel,.control,.info,.component,.memory-layer,.memory-flow span,.pipe-step,.step,.stage,.stage-wrap,.explain,.challenge,.tab,.btn,.back) {
+  color:#FFFFFF !important;
+}
+body :is(.panel,.control,.info,.component,.memory-layer,.memory-flow span,.pipe-step,.step,.stage,.stage-wrap,.explain,.challenge,.tab,.btn,.back) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,em,span) {
+  color:#FFFFFF !important;
+}
+/* Lavender surfaces are the only surfaces that use purple ink. */
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"],.ss-lavender-surface) {
+  color:#352447 !important;
+}
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"],.ss-lavender-surface) * {
+  color:#352447 !important;
+}
+/* Preserve explicitly light reading/composer surfaces and their dark ink. */
+body :is(.composer,.composer textarea,.ai-message .message-content,.prompt-card:not(:hover),.sidebar) {
+  color:#27272A !important;
+}
+body :is(.composer,.ai-message .message-content,.prompt-card:not(:hover),.sidebar) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button) {
+  color:#27272A !important;
+}
+/* Semantic status indicators remain distinguishable. */
+body :is(.status,.feedback,.online-indicator,.footer-dot) { color:#22C55E !important; }
+body :is(a,.link) { color:#FFFFFF !important; }
+body :is(a,.link):hover { color:#FFFFFF !important; }
+</style>
 </head>
 <body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
