@@ -2049,3 +2049,23 @@ button.primary,.primary-btn,.send-btn,.auth-submit {
 }
 :focus-visible { outline-color:#8B5CF6!important; }
 ::selection { background:#8B5CF6;color:#F8FAFC; }
+
+
+/* Final cleanup: remove leftover experimental palette from account footer */
+.sidebar-bottom {
+  background: transparent !important;
+  border-top: 1px solid rgba(148,163,184,.22) !important;
+  padding-top: 15px !important;
+  padding-bottom: 2px !important;
+}
+.account-avatar {
+  background: linear-gradient(135deg,#00E5FF,#8B5CF6) !important;
+  color: #080B18 !important;
+  box-shadow: 0 6px 20px rgba(0,229,255,.18) !important;
+}
+.sidebar-top {
+  scrollbar-color: rgba(0,229,255,.55) transparent !important;
+}
+.sidebar-top::-webkit-scrollbar-thumb {
+  background: rgba(0,229,255,.55) !important;
+}
