@@ -1146,7 +1146,8 @@ async function speakText(text, button, responseLanguage = "english") {
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                ...authHeaders()
             },
 
             body: JSON.stringify({
