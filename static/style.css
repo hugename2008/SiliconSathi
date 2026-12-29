@@ -2590,3 +2590,12 @@ body :is(.history-item,.history-open,.history-item button,.history-item a){backg
 .main-area .prompt-card:hover,.main-area .prompt-card:focus-visible{background:#F3EEFF!important;color:#352447!important}
 .main-area .prompt-card:hover *,.main-area .prompt-card:focus-visible *{color:#352447!important}
 .main-area .ai-message .message-content,.main-area .ai-message .message-content *,.main-area .composer,.main-area .composer *{color:#27272A!important}
+
+/* Final site-wide text policy: white on dark/transparent surfaces, purple only on lavender. */
+.main-area :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,.muted,.welcome-eyebrow,.welcome-description,.secure-label,.topbar-left,.topbar-subtitle,.voice-status){color:#FFFFFF!important}
+.settings-panel .voice-feature,.settings-panel .voice-language-card,.settings-panel .language-detection-card,.settings-panel .tip-card{background:#111827!important;color:#FFFFFF!important;border-color:#334155!important}
+body .settings-panel .voice-feature *,body .settings-panel .voice-language-card *,body .settings-panel .language-detection-card *,body .settings-panel .tip-card *{color:#FFFFFF!important}
+body .settings-panel .voice-feature-icon,body .settings-panel .voice-language-icon,body .settings-panel .language-check,body .settings-panel .tip-icon{color:#FFFFFF!important}
+.main-area .prompt-card:hover,.main-area .prompt-card:focus-visible{background:#F3EEFF!important;color:#352447!important}
+.main-area .prompt-card:hover *,.main-area .prompt-card:focus-visible *{color:#352447!important}
+.main-area .ai-message .message-content,.main-area .ai-message .message-content *,.main-area .composer,.main-area .composer *{color:#27272A!important}
