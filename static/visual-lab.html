@@ -225,6 +225,22 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#38BDF8!im
 #logic .stage{background:radial-gradient(circle at center,rgba(0,145,255,.46),rgba(2,10,23,.96) 70%)!important}
 #logic .gate{background:#087DDB!important;color:#FFFFFF!important;border-color:#7DD3FC!important;box-shadow:0 0 28px rgba(14,165,233,.45)!important}
 </style>
+<style id="ss-remove-lab-topbar-v6">
+header.top{display:none!important}
+.ss-global-nav{display:flex!important}
+.ss-global-nav>a[aria-current=page]{background:linear-gradient(110deg,#075985,#087DDB)!important;border:1px solid #38BDF8!important;color:#FFFFFF!important;box-shadow:0 0 0 2px #38bdf833!important}
+.ss-global-nav>a[aria-current=page]:before{content:"●";color:#7DD3FC;margin-right:9px;font-size:10px}
+</style>
+<script id="ss-visual-lab-active-nav-v6">
+document.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.querySelector('.ss-global-nav');
+ if(nav)nav.querySelectorAll('a[href]').forEach(a=>{
+  if(a.getAttribute('href')==='/static/visual-lab.html')a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ });
+ const header=document.querySelector('header.top');if(header)header.remove();
+});
+</script>
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
