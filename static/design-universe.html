@@ -94,39 +94,18 @@ button:disabled{opacity:.65!important}
 body{padding-left:224px!important}
 .wrap{max-width:1200px!important}
 @media(max-width:760px){.ss-global-nav{position:sticky;top:0;bottom:auto;width:100%;height:auto;padding:8px;flex-direction:row;overflow-x:auto;align-items:center}.ss-global-nav a{white-space:nowrap;min-height:40px}.ss-global-nav .ss-nav-brand{margin:0 8px 0 0}body{padding-left:0!important}.wrap{padding-top:12px!important}}
-</style><style>
-/* ===== Text contrast rule: white on non-lavender surfaces ===== */
-:root { --ss-text-on-dark:#FFFFFF; --ss-text-on-lavender:#27213A; }
-body { color:var(--ss-text-on-dark) !important; }
-body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span) { color:var(--ss-text-on-dark); }
-body :is(button,input,select,textarea,option) { color:var(--ss-text-on-dark); }
-body :is(input,select,textarea) { caret-color:#FFFFFF; }
-body :is(a,button):hover { color:#FFFFFF; }
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) { color:var(--ss-text-on-lavender) !important; }
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption) { color:var(--ss-text-on-lavender) !important; }
-</style><style>
-/* Final text rule: white typography on every non-lavender surface. */
-body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span,button,option) { color:#FFFFFF !important; }
-body :is(input,select,textarea) { color:#FFFFFF !important; caret-color:#FFFFFF !important; }
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption,button) { color:#27213A !important; }
-</style><style>
-/* Contrast refinement: dark text on lavender; white history labels on dark history rows. */
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]),
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,th,td,figcaption) {
- color:#27213A !important;
+</style><style id="ss-contrast-fix">
+/* Lavender interaction states: selected tabs, steps and action controls. */
+:where(.btn:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active) {
+  background:#E9DDF5 !important; color:#352447 !important; border-color:#6366F1 !important;
 }
-body :is(.history-item,.history-open,.history-item button,.history-item a,.history-list .history-item,.history-list button) {
- color:#FFFFFF !important;
+:where(.btn:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active) *,
+:where(.btn:hover,.tab:hover,.tab[aria-selected="true"],.tab.active,.step:hover,.step.active) :is(span,small,strong,b,em,label) {
+  color:#352447 !important;
 }
-body :is(.history-item,.history-open,.history-item button,.history-item a) :is(span,small,strong) {
- color:#FFFFFF !important;
-}
-</style><style>
-:root{--ss-lavender-ink:#4F46E5;--ss-deep-lavender-ink:#352447}
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,button,th,td,figcaption){color:#4F46E5!important}
-body :is(.history-item,.history-open,.history-item button,.history-item a,.history-item span,.history-item small,.history-item strong){color:#FFFFFF!important;background:transparent!important}
-</style></head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
+:where(.panel,.stage,.explain,.step,.tab,.btn) { --ss-lavender-ink:#352447; }
+</style>
+</head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
 <a href="/static/visual-lab.html" aria-label="Visual Lab">Visual Lab</a>
@@ -155,23 +134,3 @@ const vlsi=[['RTL','Designers describe intended digital behaviour in a hardware 
 $('runTests').onclick=()=>{let g=$('testGate').value,expected={AND:[0,0,0,1],OR:[0,1,1,1],XOR:[0,1,1,0],NAND:[1,1,1,0],NOR:[1,0,0,0],XNOR:[1,0,0,1]}[g],rows=[[0,0],[0,1],[1,0],[1,1]].map((p,i)=>({p,i,expected:expected[i],actual:calc(g,...p)}));let passed=rows.filter(r=>r.expected===r.actual).length;$('testRows').innerHTML=rows.map(r=>'<tr class="'+(r.expected===r.actual?'pass':'fail')+'"><td>'+(r.i+1)+'</td><td>'+r.p[0]+'</td><td>'+r.p[1]+'</td><td>'+r.expected+'</td><td>'+r.actual+'</td><td>'+(r.expected===r.actual?'PASS ✓':'FAIL ✕')+'</td></tr>').join('');$('testSummary').textContent=passed+' of 4 truth-table vectors passed for '+g+'. Expected results come from a reference truth table; actual results come from the selected logic model.';$('testSummary').classList.toggle('status',passed===4)};$('resetTests').onclick=()=>{$('testRows').innerHTML='<tr><td colspan="6" class="muted">No tests run yet.</td></tr>';$('testSummary').textContent='Ready to test all four binary input combinations.'};
 const quiz=[['What is the main starting material for most conventional silicon integrated circuits?',['Silicon','Copper','Glass'],0,'Silicon wafers provide the substrate on which integrated circuits are fabricated.'],['What does lithography help define?',['Wafer diameter','Patterns on the wafer','Package colour'],1,'Lithography transfers a pattern into a resist layer for subsequent processing.'],['Which device is commonly used as a voltage-controlled switch in CMOS logic?',['Resistor','MOSFET','Inductor'],1,'MOSFETs form the switching devices used in CMOS logic.'],['When does an AND gate output 1?',['Only when both inputs are 1','When either input is 1','When inputs differ'],0,'AND requires every input to be HIGH.'],['What is synthesis in a digital VLSI flow?',['Mapping RTL to logic cells','Cutting the wafer','Packaging the chip'],0,'Synthesis converts a hardware description into a technology-mapped logic implementation.'],['What is the purpose of verification?',['To decorate the layout','To check intended behaviour','To increase wafer size'],1,'Verification checks whether a design behaves as specified across selected scenarios.']];let qi=0,answered=false;function showQuiz(){let q=quiz[qi];answered=false;$('quizCount').textContent='CHALLENGE '+(qi+1)+' OF '+quiz.length;$('quizQuestion').textContent=q[0];$('quizFeedback').textContent='';$('quizOptions').innerHTML=q[1].map((v,i)=>'<button class="btn" data-q="'+i+'">'+v+'</button>').join('');document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let good=+b.dataset.q===q[2];$('quizFeedback').textContent=(good?'Correct. ':'Good attempt. ')+q[3];$('quizOptions').querySelectorAll('button').forEach(x=>x.disabled=true)})}$('quizNext').onclick=()=>{qi=(qi+1)%quiz.length;showQuiz()};$('quizReset').onclick=()=>{qi=0;showQuiz()};showQuiz();
 </script></body></html>
-<style>
-/* ===== Text contrast rule: white on non-lavender surfaces ===== */
-:root { --ss-text-on-dark:#FFFFFF; --ss-text-on-lavender:#27213A; }
-body { color:var(--ss-text-on-dark) !important; }
-body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span) {
-  color:var(--ss-text-on-dark);
-}
-/* Keep interactive text readable on dark / non-lavender surfaces. */
-body :is(button,input,select,textarea,option) { color:var(--ss-text-on-dark); }
-body :is(input,select,textarea) { caret-color:#FFFFFF; }
-body :is(a,button):hover { color:#FFFFFF; }
-/* Lavender cards/surfaces intentionally retain dark, readable typography. */
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) {
-  color:var(--ss-text-on-lavender) !important;
-}
-body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"])
- :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption) {
-  color:var(--ss-text-on-lavender) !important;
-}
-</style>
