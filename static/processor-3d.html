@@ -247,13 +247,6 @@ html body .side .panel h2{color:#FFFFFF!important}
 html body .side .component .swatch{background-color:var(--swatch-color)!important}
 @media(max-width:760px){.wrap{padding:14px!important}}
 </style>
-<script id="ss-remove-duplicate-sidebar-v4">
-document.addEventListener('DOMContentLoaded',()=>{
- const nav=document.querySelector('.ss-global-nav');if(nav)nav.remove();
- document.body.style.paddingLeft='0';
-});
-</script>
-
 <style id="ss-dashboard-theme-sidebar-v5">
 /* Restore one persistent left navigation, styled like the home dashboard. */
 .ss-global-nav{display:flex!important;position:fixed!important;inset:0 auto 0 0!important;width:250px!important;height:100vh!important;z-index:1000!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:24px 15px!important;background:#10172A!important;border-right:1px solid #26374D!important;box-shadow:8px 0 28px rgba(0,0,0,.2)!important}
@@ -317,6 +310,54 @@ document.addEventListener('DOMContentLoaded',()=>{
   else{a.removeAttribute('aria-current');}
  });}
  const topNav=document.querySelector('.top nav');if(topNav)topNav.remove();
+});
+</script>
+
+<style id="ss-layout-correction-v6">
+.ss-global-nav{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:250px!important;height:100vh!important;z-index:10000!important;flex-direction:column!important;padding:24px 15px!important;background:#10172A!important;border-right:1px solid #26374D!important}
+.ss-global-nav .ss-nav-brand{color:#fff!important;font-size:21px!important;font-weight:850!important;margin:0 0 22px!important;padding:12px 10px 24px!important}
+.ss-global-nav .ss-nav-brand span{color:#38BDF8!important}
+.ss-global-nav>a:not(.ss-nav-brand){display:flex!important;align-items:center!important;min-height:48px!important;padding:12px 14px!important;border-radius:10px!important;color:#F8FAFC!important;background:transparent!important;font-size:15px!important;font-weight:700!important;text-decoration:none!important}
+.ss-global-nav>a[aria-current=page]{background:linear-gradient(110deg,#075985,#087DDB)!important;border:1px solid #38BDF8!important;color:#fff!important;box-shadow:0 0 0 2px #38bdf833!important}
+.ss-global-nav>a[aria-current=page]:before{content:"●";color:#7DD3FC;margin-right:9px}
+body{padding-left:250px!important;background:#0B0F19!important;color:#F8FAFC!important}
+.wrap{width:100%!important;max-width:none!important;margin:0!important;padding:18px 22px!important}
+header.top{display:none!important}
+body>.wrap>.intro{display:none!important}
+body>.wrap .layout{display:block!important}
+body>.wrap .layout>section.panel{display:none!important}
+body>.wrap .side{position:fixed!important;z-index:20!important;right:20px!important;top:20px!important;width:min(370px,28vw)!important;max-height:calc(100vh - 40px)!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+body>.wrap .side>.panel{background:rgba(17,24,39,.96)!important;border:1px solid #2875A8!important;box-shadow:0 12px 38px #0007!important;backdrop-filter:blur(14px)!important}
+body>.wrap .side .topic-card{background:rgba(17,24,39,.98)!important;border:1px solid #38BDF8!important;border-radius:14px!important;padding:18px!important}
+body>.wrap .side .topic-card h1{font-size:23px!important;line-height:1.15!important;color:#fff!important;margin:8px 0!important}
+body>.wrap .side .topic-card p{font-size:14px!important;line-height:1.55!important;color:#E2E8F0!important}
+body>.stage-wrap{position:fixed!important;left:250px!important;right:min(410px,31vw)!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;min-height:0!important;z-index:1!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 50%,#073B65 0%,#07172D 48%,#02050C 100%)!important}
+body>.stage-wrap .stage{position:absolute!important;inset:0!important}
+body>.stage-wrap .stage canvas{width:100%!important;height:100%!important}
+body>.stage-wrap .stage-title{top:22px!important;left:24px!important;color:#7DD3FC!important}
+body>.stage-wrap .stage-hint{bottom:20px!important;left:24px!important;color:#fff!important}
+body>.stage-wrap .stage-status{display:none!important}
+body>.wrap .toolbar{display:none!important}
+body>.wrap .side .panel h2{color:#fff!important}
+body>.wrap .side .control{background:#EDE3FF!important;color:#30204D!important}
+body>.wrap .side .control *{color:#30204D!important;font-weight:800!important}
+body>.wrap .side .component,body>.wrap .side .component *{background:#EDE3FF!important;color:#30204D!important;font-weight:800!important}
+body>.wrap .side .component.active{background:#DCCBFF!important;border:2px solid #38BDF8!important}
+body>.wrap .side .component.active *{color:#30204D!important}
+body>.wrap .side .tip{color:#E2E8F0!important}
+@media(max-width:900px){.ss-global-nav{width:190px!important}body{padding-left:190px!important}body>.stage-wrap{left:190px!important;right:340px!important}body>.wrap .side{width:310px!important}}
+@media(max-width:650px){.ss-global-nav{width:68px!important;padding:12px 5px!important}.ss-global-nav .ss-nav-brand{font-size:0!important}.ss-global-nav>a:not(.ss-nav-brand){font-size:0!important;justify-content:center!important;padding:10px 4px!important}.ss-global-nav>a:not(.ss-nav-brand):before{font-size:14px!important}body{padding-left:68px!important}body>.stage-wrap{left:68px!important;right:0!important;bottom:42vh!important}body>.wrap .side{top:auto!important;bottom:8px!important;left:78px!important;right:8px!important;width:auto!important;max-height:40vh!important}}
+</style>
+<script id="ss-layout-correction-v6-js">
+document.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.querySelector('.ss-global-nav');
+ if(nav){nav.querySelectorAll('a[href]').forEach(a=>{if(a.getAttribute('href')==='/static/processor-3d.html')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+ const header=document.querySelector('header.top');if(header)header.remove();
+ const intro=document.querySelector('.wrap > .intro'),side=document.querySelector('.layout .side');
+ if(intro&&side){intro.classList.add('topic-card');side.insertBefore(intro,side.firstChild)}
+ const stage=document.querySelector('.stage-wrap');
+ if(stage&&stage.parentElement!==document.body)document.body.appendChild(stage);
+ window.dispatchEvent(new Event('resize'));
 });
 </script>
 </head>
