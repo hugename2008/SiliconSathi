@@ -1,45 +1,59 @@
-# SiliconSathi – Your AI-Powered VLSI Learning Companion
+# SiliconSathi
 
 <p align="center">
-  <strong>Learn VLSI. Speak Your Language.</strong>
+  <strong>Learn VLSI. Explore Silicon. Speak Your Language.</strong>
 </p>
 
 <p align="center">
-  An AI-powered multilingual learning assistant for VLSI, semiconductor technology and electronics.
+  An AI-powered, multilingual learning companion for VLSI, semiconductor technology and digital electronics.
 </p>
 
 <p align="center">
-  <a href="https://siliconsathi.onrender.com/">Live Application</a> |
-  <a href="https://github.com/hugename2008/SiliconSathi">GitHub Repository</a>
+  <a href="https://siliconsathi.onrender.com/"><strong>Open the live app</strong></a> ·
+  <a href="https://github.com/hugename2008/SiliconSathi">Source code</a> ·
+  <a href="docs/DEMO_GUIDE.md">Demo guide</a>
 </p>
 
 ---
 
-## About SiliconSathi
+## What is SiliconSathi?
 
-**SiliconSathi** is an AI-powered learning companion designed to make VLSI, semiconductor technology and electronics education more accessible and interactive.
+SiliconSathi helps learners explore VLSI and semiconductor concepts through a conversational AI tutor and a collection of interactive visual labs. It combines Sarvam AI language and speech services with a Flask application, Supabase authentication and saved conversations.
 
-Powered by Sarvam AI, it helps students understand technical concepts through conversational AI, multilingual communication and voice interaction.
+The experience is designed around three activities:
 
-Students can ask questions using text or voice. SiliconSathi supports English and 10 Indian languages: Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Gujarati, Marathi, Punjabi and Odia. It is designed to respond in the language used by the learner, including handling mixed-language input.
+1. **Ask** — learn through text or voice in a supported language.
+2. **Explore** — interact with simplified visual models of digital logic, transistors, processors and semiconductor design.
+3. **Practise** — use learning modes, guided experiments and short knowledge challenges.
 
-The application also provides individual user accounts and conversation history, allowing students to revisit previous learning conversations.
+## Explore the platform
 
-## Key Features
+| Area | What you can do |
+|---|---|
+| AI Tutor | Ask questions about VLSI, MOSFETs, CMOS, semiconductor concepts and digital electronics. |
+| Study Mode | Get structured concept explanations. |
+| Interview Mode | Practise technical interview questions. |
+| Quiz Mode | Check your understanding with questions. |
+| Automatic Mode | Let the tutor select a suitable learning mode. |
+| Voice learning | Submit spoken questions with Sarvam Saaras and listen to responses with Sarvam Bulbul. |
+| Conversation history | Sign in to save and revisit conversations. |
+| Visual Lab | Explore logic gates, simplified transistor behaviour, CMOS concepts, circuit interactions and experiment explanations. |
+| 3D Processor Studio | Rotate and inspect a conceptual processor model, explore its components, follow data flow and instruction stages, and try a small CPU simulator. |
+| Semiconductor Design Universe | Explore an educational fabrication journey, NMOS/PMOS concepts, logic gates, a VLSI design flow, verification examples and learning challenges. |
 
-### AI-Powered Technical Learning
-- Explanations of VLSI, semiconductor physics, MOSFETs, CMOS and digital electronics.
-- Step-by-step explanations of technical concepts.
-- Examples, equations and technical comparisons.
+### Direct links
 
-### Learning Modes
-- **Study Mode:** Learn concepts through explanations.
-- **Interview Mode:** Practise technical interview questions.
-- **Quiz Mode:** Test knowledge through questions.
-- **Automatic Mode:** Selects a suitable learning mode based on the question.
+- [SiliconSathi AI Tutor](https://siliconsathi.onrender.com/)
+- [Visual Lab](https://siliconsathi.onrender.com/static/visual-lab.html)
+- [3D Processor Studio](https://siliconsathi.onrender.com/static/processor-3d.html)
+- [Semiconductor Design Universe](https://siliconsathi.onrender.com/static/design-universe.html)
 
-### 11-Language Support
-SiliconSathi supports:
+> The visual labs are educational demonstrations. They use simplified conceptual models; they are not semiconductor fabrication instructions, transistor-level simulators, production EDA tools or engineering sign-off systems.
+
+## Language and voice support
+
+The tutor is configured for 11 languages:
+
 - English
 - Tamil
 - Hindi
@@ -52,83 +66,64 @@ SiliconSathi supports:
 - Punjabi
 - Odia
 
-It is designed to understand mixed-language questions and provide responses in the language used by the learner.
+Speech recognition uses **Sarvam Saaras**. Speech generation uses **Sarvam Bulbul**. Voice selection and quality can vary by language; verify the actual experience in the deployed environment.
 
-### Voice Interaction
-- Speech-to-text using Sarvam Saaras.
-- Text-to-speech using Sarvam Bulbul.
-- Ask questions by voice and listen to spoken responses.
+## Technology
 
-### Accounts and Conversation History
-- User registration and login.
-- Supabase authentication.
-- Conversation storage.
-- Access previous conversations after signing in again.
-
-### Interactive Learning Experience
-- Markdown-formatted responses.
-- Mathematical equations using MathJax.
-- Tables, structured explanations and code examples.
-- Responsive web interface.
-
-## Technology Stack
-
-| Component | Technology |
+| Layer | Technology |
 |---|---|
-| AI Language Model | Sarvam AI |
-| Backend | Python, Flask |
-| Frontend | HTML, CSS, JavaScript |
-| Speech Recognition | Sarvam Saaras |
-| Voice Generation | Sarvam Bulbul |
+| Backend | Python, Flask, Gunicorn |
+| AI responses | Sarvam AI |
+| Speech recognition | Sarvam Saaras |
+| Speech generation | Sarvam Bulbul |
 | Authentication | Supabase Auth |
-| Database | Supabase PostgreSQL |
-| Markdown Rendering | Marked.js |
-| Mathematical Rendering | MathJax |
-| Deployment | Render |
-| Version Control | Git and GitHub |
+| Data storage | Supabase PostgreSQL |
+| Frontend | HTML, CSS, JavaScript |
+| Rich text | Marked.js, DOMPurify |
+| Equations | MathJax |
+| 3D processor rendering | Three.js |
+| Hosting | Render |
+| Source control | Git and GitHub |
 
-## System Architecture
+## Architecture
 
 ```text
-                    STUDENT
-                       |
-                       v
-             SILICONSATHI WEB APP
-                HTML / CSS / JS
-                       |
-             +---------+---------+
-             |                   |
-             v                   v
-        SUPABASE AUTH        FLASK BACKEND
-        User Login           Python / Flask
-                                 |
-                    +------------+------------+
-                    |            |            |
-                    v            v            v
-               SARVAM AI    SARVAM SAARAS  SARVAM BULBUL
-               Responses    Speech-to-text Text-to-speech
-                    |            |            |
-                    +------------+------------+
-                                 |
-                                 v
-                            AI RESPONSE
-                                 |
-                                 v
-                         SUPABASE DATABASE
-                          Conversations
-                            Messages
-                                 |
-                                 v
-                        CONVERSATION HISTORY
+Learner
+  |
+  v
+Browser: HTML + CSS + JavaScript
+  |                         |
+  |                         +--> Supabase Auth
+  |
+  v
+Flask application
+  |             |                 |
+  v             v                 v
+Sarvam AI    Sarvam Saaras    Sarvam Bulbul
+  |          speech-to-text   text-to-speech
+  |
+  v
+Supabase database
+  |
+  v
+Saved conversations and messages
+
+Separate static learning experiences:
+  Visual Lab
+  3D Processor Studio (Three.js)
+  Semiconductor Design Universe
 ```
 
-## Getting Started
+The browser uses the Supabase public/anonymous key for sign-in. Authenticated API requests carry the user's access token; the Flask backend validates the user and uses its server-side database configuration for protected data operations. Keep privileged credentials on the server.
+
+## Run locally
 
 ### Prerequisites
-- Python installed.
-- Git installed.
+
+- Python 3.10 or newer (use the version supported by your installed dependencies).
+- Git.
 - A Sarvam AI API key.
-- A Supabase project.
+- A Supabase project with the authentication and database resources expected by the application.
 
 ### 1. Clone the repository
 
@@ -137,107 +132,115 @@ git clone https://github.com/hugename2008/SiliconSathi.git
 cd SiliconSathi
 ```
 
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate it:
+### 2. Create and activate a virtual environment
 
 **Linux / macOS**
 ```bash
-source venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 ```
 
-**Windows**
-```bash
-venv\\Scripts\\activate
+**Windows PowerShell**
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install dependencies
 
 ```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root and add the variables required by your deployment:
+Copy `.env.example` to `.env` and fill in your own project credentials:
 
 ```env
 SARVAM_API_KEY=your_sarvam_api_key
-SUPABASE_URL=your_supabase_project_url
-SUPABASE_ANON_KEY=your_supabase_publishable_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_secret_key
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_server_only_service_role_key
 ```
 
-Replace the placeholders with your own credentials. Check the application code for the exact variables used by your configuration.
+Use the exact key types and database configuration required by your Supabase project. Never commit real credentials.
 
-**Security notice**
-- Never upload `.env` to GitHub.
-- Never expose your Sarvam API key.
-- Never expose your Supabase service-role key in frontend JavaScript.
-- Keep privileged keys on the backend only.
-
-### 5. Configure Supabase
-
-Create a Supabase project and configure the authentication and database resources used by the application, including the conversations and messages tables and appropriate Row Level Security (RLS) policies.
-
-Ensure users can access only their own data.
-
-### 6. Run SiliconSathi
+### 5. Start the application
 
 ```bash
 python app.py
 ```
 
-Open `http://127.0.0.1:5000` in your browser.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
 
-## Live Application
+For a production WSGI server, the repository includes Gunicorn. A typical start command is:
 
-Try SiliconSathi: **https://siliconsathi.onrender.com/**
+```bash
+gunicorn app:app
+```
 
-## Project Structure
+## Deployment notes
+
+The public demo is hosted at [siliconsathi.onrender.com](https://siliconsathi.onrender.com/). Deployment configuration and secret values are managed in the hosting environment, not in this repository.
+
+When configuring a deployment, provide the required environment variables securely and use a production WSGI server. Do not place private API keys or the Supabase service-role key in frontend files, screenshots or public logs.
+
+## Project structure
 
 ```text
 SiliconSathi/
 ├── app.py
 ├── requirements.txt
-├── README.md
-├── .gitignore
 ├── .env.example
+├── .gitignore
+├── README.md
+├── docs/
+│   └── DEMO_GUIDE.md
 ├── templates/
 │   └── index.html
 └── static/
+    ├── favicon.svg
     ├── style.css
-    └── script.js
+    ├── script.js
+    ├── visual-lab.html
+    ├── processor-3d.html
+    └── design-universe.html
 ```
 
-## Security
+## Security and privacy basics
 
-SiliconSathi uses Supabase authentication and database access controls to protect user conversations. API credentials should be stored in environment variables and must not be committed to the repository.
+- Keep `.env` out of version control.
+- Keep the Sarvam API key and Supabase service-role key on the backend only.
+- Use Supabase Row Level Security policies so users can access only their own records.
+- Validate authentication on protected API routes.
+- Do not paste real credentials into bug reports, demo recordings or screenshots.
 
-## Future Improvements
+## Final demo checklist
 
-- Interactive circuit diagrams.
-- Visual semiconductor concept explanations.
-- Personalised learning paths.
-- Further improvements to multilingual voice conversations.
-- Additional engineering subjects.
+- [ ] Open the live app and sign in with a test account.
+- [ ] Ask one technical question in English.
+- [ ] Try a question in another supported language.
+- [ ] Test voice input and voice output where the browser and service support them.
+- [ ] Switch between learning modes.
+- [ ] Create a conversation and reopen it from history.
+- [ ] Open each of the three visual experiences.
+- [ ] Try at least one interaction in each visual experience.
+- [ ] Check the experience at desktop and mobile widths.
+- [ ] Confirm the live deployment reflects the latest GitHub commit.
 
-## Built For
+For a timed walkthrough, see [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
+
+## Built for
 
 **Sarvam Year-End Hackathon**
 
 ## Developer
 
-**Sanjeevan K P**
-
-GitHub: [hugename2008](https://github.com/hugename2008)
+**Sanjeevan K P** · [GitHub: @hugename2008](https://github.com/hugename2008)
 
 ---
 
 <p align="center">
-  <strong>SiliconSathi – Learn. Explore. Understand Silicon.</strong>
+  <strong>SiliconSathi — Learn. Explore. Understand Silicon.</strong>
 </p>
