@@ -163,3 +163,23 @@ const chipDescriptions={control:"The control unit coordinates instruction execut
 document.querySelectorAll("[data-chip]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-chip]").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("chipInfo").textContent=chipDescriptions[b.dataset.chip]}));
 document.getElementById("askAI").addEventListener("click",async()=>{let out=document.getElementById("aiResult"),experiment=document.getElementById("aiExperiment").value.trim(),observation=document.getElementById("aiObservation").value.trim();if(!observation){out.textContent="Please describe what you observed first.";return}let token=null;for(let i=0;i<localStorage.length;i++){let key=localStorage.key(i);if(key&&key.startsWith("sb-")&&key.endsWith("-auth-token")){try{let value=JSON.parse(localStorage.getItem(key));token=value.access_token||value.currentSession?.access_token;if(token)break}catch(e){}}}if(!token){out.textContent="Please sign in to SiliconSathi in this browser, then reopen the Visual Lab.";return}out.textContent="Asking SiliconSathi…";try{let response=await fetch("/api/visual-lab/explain",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({experiment,observation,language:document.getElementById("aiLanguage").value})});let data=await response.json();out.textContent=response.ok?data.explanation:(data.error||"Explanation request failed.")}catch(e){out.textContent="Could not reach SiliconSathi. Please try again."}});
 </script></body></html>
+<style>
+/* ===== Text contrast rule: white on non-lavender surfaces ===== */
+:root { --ss-text-on-dark:#FFFFFF; --ss-text-on-lavender:#27213A; }
+body { color:var(--ss-text-on-dark) !important; }
+body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,figcaption,caption,blockquote,th,td,a,span) {
+  color:var(--ss-text-on-dark);
+}
+/* Keep interactive text readable on dark / non-lavender surfaces. */
+body :is(button,input,select,textarea,option) { color:var(--ss-text-on-dark); }
+body :is(input,select,textarea) { caret-color:#FFFFFF; }
+body :is(a,button):hover { color:#FFFFFF; }
+/* Lavender cards/surfaces intentionally retain dark, readable typography. */
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"]) {
+  color:var(--ss-text-on-lavender) !important;
+}
+body :is(.lavender-surface,.bg-lavender,.light-lavender,.lavender-card,[data-surface="lavender"])
+ :is(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,span,a,th,td,figcaption) {
+  color:var(--ss-text-on-lavender) !important;
+}
+</style>
