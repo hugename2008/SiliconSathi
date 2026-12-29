@@ -62,6 +62,43 @@ input[type=range] { accent-color:#7C3AED !important; }
 svg text { fill:#E9DDF5 !important; }
 button:hover, .back:hover, a:hover { border-color:#EAB308 !important; }
 
+
+/* SiliconSathi palette + readability pass; preserve black work surfaces */
+:root {
+ color-scheme:dark;
+ --bg:#0B0F19; --panel:#111827; --line:#1E293B;
+ --text:#F8FAFC; --muted:#CBD5E1;
+ --cyan:#6366F1; --green:#22C55E; --teal:#2DD4BF;
+ --warning:#F59E0B; --error:#EF4444; --info:#38BDF8;
+}
+html,body{background:#0B0F19!important;color:#F8FAFC!important;font-size:16px!important;line-height:1.65!important}
+.wrap{color:#F8FAFC!important}
+.panel,.challenge{background:#111827!important;border-color:#1E293B!important;color:#F8FAFC!important}
+.stage{background:#000000!important;border:1px solid #1E293B!important;color:#F8FAFC!important}
+.muted,.explain{color:#CBD5E1!important}
+a{color:#818CF8!important}
+.brand span,.eyebrow{color:#818CF8!important}
+.back,.tab,.btn,select{background:#111827!important;color:#F8FAFC!important;border:1px solid #334155!important;font-size:15px!important;min-height:42px}
+.tab[aria-selected=true],.tab.active,.btn.primary{background:#6366F1!important;color:#FFFFFF!important;border-color:#6366F1!important}
+.node,.gate{color:#F8FAFC!important}
+.node.on,.feedback,.status{color:#22C55E!important;border-color:#22C55E!important}
+input,textarea,select{background:#111827!important;color:#F8FAFC!important;border-color:#334155!important;font-size:15px!important}
+input::placeholder,textarea::placeholder{color:#CBD5E1!important;opacity:1}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:#6366F1;vertical-align:middle}
+input[type=range]{accent-color:#6366F1}
+label{color:#F8FAFC!important;font-size:15px!important}
+h1{font-size:clamp(30px,5vw,44px)!important}
+h2{font-size:22px!important}
+h3{font-size:18px!important}
+p,li,td,th,.muted,.explain,.feedback{font-size:15px!important}
+.brand{font-size:22px!important}
+.controls{gap:12px}
+td,th{border-color:#1E293B!important;padding:10px!important}
+tr.active{background:#1E293B!important}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #2DD4BF!important;outline-offset:3px!important}
+button:disabled{opacity:.65!important}
+@media(max-width:700px){.wrap{padding:18px 14px 40px}.panel{padding:16px!important}.tabs{gap:7px}.tab,.btn,.back,select{font-size:14px!important}}
+
 </style></head><body><main class="wrap"><header><div class="brand">✦ Silicon<span>Sathi</span> / Visual Lab</div><nav aria-label="Explore SiliconSathi"><a class="back" href="/">AI Tutor</a><a class="back" href="/static/processor-3d.html">3D Processor</a><a class="back" href="/static/design-universe.html">Design Universe</a></nav></header><section class="intro"><div class="muted">INTERACTIVE LEARNING</div><h1>Explore circuits by seeing how they work.</h1><p class="muted">Change inputs, observe circuit states, and practise digital-electronics fundamentals.</p></section>
 <nav class="tabs"><button class="tab" data-tab="logic" aria-selected="true">Logic gates</button><button class="tab" data-tab="transistor" aria-selected="false">Transistor</button><button class="tab" data-tab="cmos" aria-selected="false">CMOS inverter</button><button class="tab" data-tab="challenge" aria-selected="false">Challenges</button></nav>
 <section id="logic" class="panel"><h2>Logic-gate playground</h2><p class="muted">Choose a gate and toggle its binary inputs.</p><div class="layout"><div class="stage"><div class="circuit"><div><div class="node" id="aNode">A = 0</div><div class="node" id="bNode" style="margin-top:12px">B = 0</div></div><div class="wire" id="inWire"></div><div class="gate" id="gateShape">AND</div><div class="wire" id="outWire"></div><div class="node" id="outNode">Y = 0</div></div></div><div><label>Gate <select id="gateType"><option>AND</option><option>OR</option><option>XOR</option><option>NAND</option><option>NOR</option><option>XNOR</option></select></label><div class="controls"><label><input type="checkbox" id="inputA"> Input A</label><label><input type="checkbox" id="inputB"> Input B</label></div><p class="explain" id="gateExplain"></p></div></div><table><thead><tr><th>A</th><th>B</th><th>Y</th></tr></thead><tbody id="truthBody"></tbody></table></section>
