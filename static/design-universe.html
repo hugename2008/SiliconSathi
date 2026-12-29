@@ -225,6 +225,54 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.body.style.paddingLeft='0';
 });
 </script>
+
+<style id="ss-dashboard-theme-sidebar-v5">
+/* Restore the dashboard-style left sidebar and active page marker. */
+.ss-global-nav{display:flex!important;position:fixed!important;inset:0 auto 0 0!important;width:250px!important;height:100vh!important;z-index:1000!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:24px 15px!important;background:#10172A!important;border-right:1px solid #26374D!important;box-shadow:8px 0 28px rgba(0,0,0,.2)!important}
+.ss-global-nav .ss-nav-brand{display:flex!important;align-items:center!important;gap:8px!important;padding:12px 10px 26px!important;margin-bottom:8px!important;background:transparent!important;color:#FFFFFF!important;font-size:21px!important;font-weight:850!important;text-decoration:none!important}
+.ss-global-nav .ss-nav-brand span{color:#38BDF8!important}
+.ss-global-nav>a:not(.ss-nav-brand){display:flex!important;align-items:center!important;min-height:48px!important;padding:12px 14px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#FFFFFF!important;font-size:15px!important;font-weight:700!important;text-decoration:none!important;transition:background .2s,border-color .2s!important}
+.ss-global-nav>a:not(.ss-nav-brand):hover{background:#1E293B!important;border-color:#334155!important;color:#FFFFFF!important}
+.ss-global-nav>a[aria-current="page"]{background:linear-gradient(110deg,#075985,#087DDB)!important;border:1px solid #38BDF8!important;color:#FFFFFF!important;box-shadow:0 0 0 2px rgba(56,189,248,.15),0 7px 20px rgba(14,165,233,.2)!important}
+.ss-global-nav>a[aria-current="page"]:before{content:"●";color:#7DD3FC;margin-right:9px;font-size:10px}
+body{padding-left:250px!important;background:#0B0F19!important;color:#F8FAFC!important}
+.wrap{max-width:none!important;margin:0!important;width:100%!important;padding:22px clamp(18px,2.5vw,38px) 55px!important}
+.top{background:transparent!important;border:0!important;padding:4px 0 14px!important}
+.top .brand{color:#FFFFFF!important;font-family:inherit!important;font-weight:850!important;font-size:21px!important;letter-spacing:-.5px}
+.top .brand>span:first-of-type{color:#38BDF8!important}
+.top .brand>span:last-of-type{color:#FFFFFF!important}
+.top nav{display:none!important}
+.hero h1{color:#FFFFFF!important}.hero h1 span{color:#38BDF8!important}
+.hero p,.panel p:not(.explain),.muted,.eyebrow{color:#FFFFFF!important}
+.panel{background:rgba(17,24,39,.94)!important;border-color:#26374D!important;color:#F8FAFC!important}
+.panel h2,.panel h3{color:#FFFFFF!important}
+html body .explain,html body .explain * ,html body #fabText{background:#EDE3FF!important;color:#30204D!important;font-weight:800!important}
+html body .steps .step,html body .steps .step *{background:#EDE3FF!important;color:#30204D!important;font-weight:800!important}
+html body .steps .step.active,html body .steps .step.active *{background:#DCCBFF!important;color:#30204D!important;border:2px solid #38BDF8!important}
+html body .tab,html body .btn,html body select{background:#087DDB!important;color:#FFFFFF!important;border:1px solid #38BDF8!important}
+html body .tab[aria-selected=true],html body .tab.active{background:#EDE3FF!important;color:#30204D!important;border:2px solid #38BDF8!important;font-weight:800!important}
+html body .tab[aria-selected=true] *,html body .tab.active *{color:#30204D!important}
+html body .brand span:first-of-type{color:#38BDF8!important}
+@media(max-width:850px){.ss-global-nav{width:190px!important;padding:16px 10px!important}body{padding-left:190px!important}}
+@media(max-width:560px){
+ .ss-global-nav{width:68px!important;padding:12px 6px!important}
+ .ss-global-nav .ss-nav-brand{font-size:0!important;justify-content:center!important;padding:10px 0 20px!important}
+ .ss-global-nav .ss-nav-brand span{font-size:0!important}
+ .ss-global-nav>a:not(.ss-nav-brand){font-size:0!important;justify-content:center!important;padding:10px 4px!important}
+ .ss-global-nav>a:not(.ss-nav-brand):before{font-size:13px!important}
+ body{padding-left:68px!important}
+}
+</style>
+<script id="ss-dashboard-sidebar-active-v5">
+document.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.querySelector('.ss-global-nav');
+ if(nav){nav.style.display='flex';nav.querySelectorAll('a[href]').forEach(a=>{
+  if(a.getAttribute('href')==='/static/design-universe.html'){a.setAttribute('aria-current','page');a.setAttribute('aria-label','Current page: Design Universe');}
+  else{a.removeAttribute('aria-current');}
+ });}
+ const topNav=document.querySelector('.top nav');if(topNav)topNav.remove();
+});
+</script>
 </head><body><aside class="ss-global-nav" aria-label="SiliconSathi navigation">
 <a class="ss-nav-brand" href="/">✦ <span>SiliconSathi</span></a>
 <a href="/" aria-label="AI Tutor">AI Tutor</a>
